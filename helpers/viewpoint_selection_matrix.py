@@ -236,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.path is None:
-        raw = sys.stdin.read()
+        raw = sys.stdin.buffer.read().decode("utf-8-sig")
         label = "<stdin>"
     else:
         if not args.path.is_file():

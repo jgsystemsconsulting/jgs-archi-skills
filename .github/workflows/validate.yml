@@ -168,15 +168,20 @@ jobs:
           ri = pathlib.Path("RELEASE-INFO.txt").read_text(encoding="utf-8")
           m = re.search(r"^Version:\s*(\d+\.\d+\.\d+)", ri, re.M)
           expected = m.group(1) if m else None
-          t = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
           pats = [r'"softwareVersion":\s*"(\d+\.\d+\.\d+)"',
                   r"REV <b>(\d+\.\d+\.\d+)</b>",
                   r'<span class="label">Rev</span><b>(\d+\.\d+\.\d+)</b>']
-          found = [re.search(p, t) for p in pats]
-          vals = [mm.group(1) if mm else None for mm in found]
-          print({"RELEASE-INFO": expected, "index.html softwareVersion": vals[0],
-                 "index.html masthead REV": vals[1], "index.html footer Rev": vals[2]})
-          if expected is None or any(v != expected for v in vals):
+          bad = []
+          for page_path in sorted(pathlib.Path("docs").glob("*.html")):
+              t = page_path.read_text(encoding="utf-8")
+              for p in pats:
+                  mm = re.search(p, t)
+                  if mm and mm.group(1) != expected:
+                      bad.append(f"{page_path.name}: {mm.group(1)}")
+          idx = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
+          idx_vals = [(re.search(p, idx).group(1) if re.search(p, idx) else None) for p in pats]
+          print({"RELEASE-INFO": expected, "index.html": idx_vals, "stale": bad})
+          if expected is None or bad or any(v != expected for v in idx_vals):
               print("::error::site page version mismatch")
               sys.exit(1)
           print("OK: site page versions agree at " + expected + ".")

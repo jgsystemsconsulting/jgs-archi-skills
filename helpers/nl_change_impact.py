@@ -24,13 +24,21 @@ def _tokens(text: str) -> set[str]:
 
 def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
     """Return impact plan from change note + inventory snapshot."""
-    views = list(inventory.get("views") or [])
-    elements = list(inventory.get("elements") or [])
+    if not isinstance(inventory, dict):
+        inventory = {}
+    views = inventory.get("views") or []
+    if not isinstance(views, list):
+        views = []
+    elements = inventory.get("elements") or []
+    if not isinstance(elements, list):
+        elements = []
     note_cf = (note or "").casefold()
     note_toks = _tokens(note)
 
     affected: list[dict[str, str]] = []
     for v in views:
+        if not isinstance(v, dict):
+            continue
         vid = str(v.get("id") or "")
         name = str(v.get("name") or "")
         kws = v.get("keywords") or []
@@ -61,6 +69,8 @@ def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
 
     must_reuse: list[str] = []
     for el in elements:
+        if not isinstance(el, dict):
+            continue
         eid = str(el.get("id") or "")
         if not eid or not affected:
             continue
@@ -108,8 +118,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("inventory", type=Path, help="path to inventory JSON")
     parser.add_argument("--text", action="store_true", help="human-readable output")
     args = parser.parse_args(argv)
+    try:
+        inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read inventory JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(inventory, dict):
+        print("error: inventory JSON must be an object", file=sys.stderr)
+        return 2
     note = args.note.read_text(encoding="utf-8")
-    inventory = json.loads(args.inventory.read_text(encoding="utf-8"))
     plan = plan_impact(note, inventory)
     if args.text:
         print(

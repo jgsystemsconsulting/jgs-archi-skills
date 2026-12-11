@@ -47,3 +47,6 @@ docs/papers/ieee/soam-ieee-software-2026-09-07.pdf
 docs/papers/ieee/soam-ieee-long-2026-09-07.pdf
 # Draft images stay out of the published tree
 docs/images/drafts/
+
+# Brainstorm session state (superpowers pack)
+brainstorms/

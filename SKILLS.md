@@ -20,6 +20,6 @@ Generated from each `skills/<name>/SKILL.md` frontmatter. 14 skills.
 | [archi-technology-physical](skills/archi-technology-physical/SKILL.md) | Technology and physical specialist; orchestrator-dispatched modelling via Archi MCP after View Plan confirmation. |
 | [archi-traceability](skills/archi-traceability/SKILL.md) | Cross-layer traceability specialist; orchestrator-dispatched. Creates explicit traces and reports gaps after View Plan confirmation. |
 | [archi-viewpoint-select](skills/archi-viewpoint-select/SKILL.md) | Ground ArchiMate viewpoint choices to stakeholder, concern, purpose, and abstraction level. Orchestrator-dispatched. |
-| [jgs-upstream-feedback](skills/jgs-upstream-feedback/SKILL.md) | Utility. File an agnostic pack or MCP-contract issue on GitHub after one user yes. Trigger: /jgs-upstream-feedback |
+| [jgs-upstream-feedback](skills/jgs-upstream-feedback/SKILL.md) | File an agnostic pack or MCP-contract issue on GitHub after one user yes. Trigger: /jgs-upstream-feedback |
 
 User entrypoints: `/archi-orchestrator` (modelling) and `/jgs-upstream-feedback` (pack defects). Layer specialists are orchestrator-dispatched, not user-invoked. Usage: [docs/skill-usage.md](docs/skill-usage.md).

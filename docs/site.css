@@ -107,3 +107,4 @@ html.js-reveal main section[id].reveal-pending::after{transform:scaleX(0);}
 
 nav.site .brand{border:0;display:inline-flex;align-items:center;}
 nav.site .brand img{display:block;}
+img{max-width:100%;height:auto;}

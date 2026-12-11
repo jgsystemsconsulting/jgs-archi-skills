@@ -67,7 +67,11 @@ def detect_conflicts(
     by_label: dict[str, list[dict[str, Any]]] = {}
     conflicts: list[dict[str, Any]] = []
 
+    if not isinstance(usages, list):
+        usages = []
     for u in usages:
+        if not isinstance(u, dict):
+            continue
         eid = str(u.get("id") or u.get("element_id") or "")
         name = str(u.get("name") or "")
         view = u.get("view") or u.get("view_id") or u.get("view_name")
@@ -155,7 +159,11 @@ ACRONYM_RE = re.compile(r"^[A-Z]{2,6}$")
 
 def aspect_hints(usages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     hints: list[dict[str, Any]] = []
+    if not isinstance(usages, list):
+        usages = []
     for u in usages:
+        if not isinstance(u, dict):
+            continue
         name = str(u.get("name") or "")
         etype = str(u.get("type") or u.get("element_type") or "")
         eid = str(u.get("id") or u.get("element_id") or "")
@@ -213,14 +221,19 @@ def main(argv: list[str] | None = None) -> int:
             policy["case"] = args.case
         print(normalize_name(args.name, policy or None))
         return 0
-    if args.cmd == "aspect-hints":
+    try:
         raw = json.loads(args.usages.read_text(encoding="utf-8"))
-        usages = raw.get("usages", raw) if isinstance(raw, dict) else raw
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read usages JSON: {exc}", file=sys.stderr)
+        return 2
+    usages = raw.get("usages", raw) if isinstance(raw, dict) else raw
+    if not isinstance(usages, list):
+        print("error: usages JSON must be a list or object with usages list", file=sys.stderr)
+        return 2
+    if args.cmd == "aspect-hints":
         found = aspect_hints(usages)
         print(json.dumps({"hint_count": len(found), "hints": found}, indent=2))
         return 1 if found else 0
-    raw = json.loads(args.usages.read_text(encoding="utf-8"))
-    usages = raw.get("usages", raw) if isinstance(raw, dict) else raw
     found = detect_conflicts(usages)
     print(
         json.dumps(

@@ -40,7 +40,9 @@ def _section_bodies(text: str) -> dict[str, str]:
         title = m.group(1).strip()
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        bodies[title] = text[start:end]
+        # ponytail: duplicate headings merge instead of last-wins; see
+        # completion_summary_schema._blocks. Upgrade path same.
+        bodies[title] = bodies.get(title, "") + text[start:end]
     return bodies
 
 

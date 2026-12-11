@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path", nargs="?", type=Path, help="Markdown file (default: stdin)")
     args = parser.parse_args(argv)
     if args.path is None:
-        text = sys.stdin.read()
+        text = sys.stdin.buffer.read().decode("utf-8-sig")
         label = "<stdin>"
     else:
         if not args.path.is_file():

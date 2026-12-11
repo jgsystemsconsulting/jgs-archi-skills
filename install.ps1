@@ -5,6 +5,6 @@ Thin wrapper around install.py.
 #>
 $ErrorActionPreference = 'Stop'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$py = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
+$py = if (Get-Command python -ErrorAction SilentlyContinue) { 'python' } else { 'python3' }
 & $py (Join-Path $dir 'install.py') @args
 exit $LASTEXITCODE

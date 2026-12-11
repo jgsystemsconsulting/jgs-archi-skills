@@ -109,7 +109,21 @@ def check_docs(
 
 def validate_slice(slice_data: dict, *, require_evidence: bool = False) -> list[dict]:
     findings: list[dict] = []
-    for el in slice_data.get("elements", []):
+    if not isinstance(slice_data, dict):
+        return [_finding("docs_invalid_input", ["?"],
+                         "input is not an object",
+                         "Export slice as a JSON object")]
+    elements = slice_data.get("elements", [])
+    if not isinstance(elements, list):
+        elements = []
+    relationships = slice_data.get("relationships", [])
+    if not isinstance(relationships, list):
+        relationships = []
+    for el in elements:
+        if not isinstance(el, dict):
+            findings.extend(check_docs("", None, "element", "?",
+                                       require_evidence=require_evidence))
+            continue
         findings.extend(
             check_docs(
                 el.get("name", ""),
@@ -120,7 +134,10 @@ def validate_slice(slice_data: dict, *, require_evidence: bool = False) -> list[
                 element_type=el.get("type") or el.get("element_type"),
             )
         )
-    for rel in slice_data.get("relationships", []):
+    for rel in relationships:
+        if not isinstance(rel, dict):
+            findings.extend(check_docs("", None, "relationship", "?"))
+            continue
         findings.extend(
             check_docs(
                 rel.get("name", "") or "",
@@ -144,7 +161,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Require an Evidence citation line on element documentation",
     )
     args = parser.parse_args(argv)
-    slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    try:
+        slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read slice JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(slice_data, dict):
+        print("error: slice JSON must be an object", file=sys.stderr)
+        return 2
     findings = validate_slice(slice_data, require_evidence=args.require_evidence)
     if args.json:
         print(json.dumps({"findings": findings, "ok": not findings}, indent=2))

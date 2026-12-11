@@ -189,7 +189,11 @@ def check_versions(root: pathlib.Path) -> list[str]:
         p = root / path
         if not p.is_file():
             return None
-        return json.loads(p.read_text(encoding="utf-8")).get("version")
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        return data.get("version") if isinstance(data, dict) else None
 
     vals = {
         "CHANGELOG": changelog_top(),
@@ -246,26 +250,36 @@ def check_frontmatter(root: pathlib.Path) -> list[str]:
 
 
 def check_site_version(root, release_re):
-    """docs/index.html version strings must equal RELEASE-INFO.txt (ported from jgs-lit-memory)."""
+    """All docs/*.html version strings must match RELEASE-INFO.txt (ported jgs-lit-memory)."""
     m = re.search(release_re, (root / "RELEASE-INFO.txt").read_text(encoding="utf-8"), re.M)
     if not m:
         return ["RELEASE-INFO.txt: no version line"]
     expected = m.group(1)
-    page = (root / "docs" / "index.html").read_text(encoding="utf-8")
     loci = {
         "softwareVersion": r'"softwareVersion":\s*"(\d+\.\d+\.\d+)"',
         "masthead REV": r"REV <b>(\d+\.\d+\.\d+)</b>",
         "footer Rev": r'<span class="label">Rev</span><b>(\d+\.\d+\.\d+)</b>',
     }
     bad = []
-    for name, pat in loci.items():
-        v = re.search(pat, page)
-        val = v.group(1) if v else None
-        if val != expected:
-            bad.append(f"{name}={val!r} (expected {expected})")
+    for page_path in sorted((root / "docs").glob("*.html")):
+        page = page_path.read_text(encoding="utf-8")
+        for name, pat in loci.items():
+            v = re.search(pat, page)
+            if not v:
+                continue
+            if v.group(1) != expected:
+                bad.append(f"{page_path.name} {name}={v.group(1)!r} (expected {expected})")
+    index = root / "docs" / "index.html"
+    if index.is_file():
+        page = index.read_text(encoding="utf-8")
+        for name, pat in loci.items():
+            v = re.search(pat, page)
+            val = v.group(1) if v else None
+            if val != expected:
+                bad.append(f"index.html {name}={val!r} (expected {expected})")
     if bad:
         return ["site page version mismatch or missing pattern: " + "; ".join(bad)]
-    print(f"site page versions agree at {expected}")
+    print(f"site page versions agree {expected}")
     return []
 
 

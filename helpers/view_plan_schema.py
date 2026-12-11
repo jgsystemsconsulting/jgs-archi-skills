@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.path is None:
-        text = sys.stdin.read()
+        text = sys.stdin.buffer.read().decode("utf-8-sig")
         label = "<stdin>"
     else:
         if not args.path.is_file():

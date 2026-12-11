@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -71,10 +72,13 @@ def validate_ledger(
                 f"ledger row is not an object: {row!r}",
             ))
             continue
-        name = (row.get("candidate") or "").strip()
-        disp = (row.get("disposition") or "").strip().casefold()
-        target = (row.get("target") or "").strip()
-        reason = (row.get("reason") or "").strip()
+        def _s(key: str) -> str:
+            v = row.get(key)
+            return v.strip() if isinstance(v, str) else ""
+        name = _s("candidate")
+        disp = _s("disposition").casefold()
+        target = _s("target")
+        reason = _s("reason")
         if not name:
             findings.append(_finding("missing_candidate", "row has no candidate name"))
             continue
@@ -124,7 +128,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--allow-empty", action="store_true")
     args = parser.parse_args(argv)
-    rows = _load(args.path)
+    try:
+        rows = _load(args.path)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read ledger: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(rows, list):
+        print("error: ledger must be a list", file=sys.stderr)
+        return 2
     findings = validate_ledger(rows, allow_empty=args.allow_empty)
     if args.json:
         print(json.dumps({"findings": findings, "ok": not findings}, indent=2))

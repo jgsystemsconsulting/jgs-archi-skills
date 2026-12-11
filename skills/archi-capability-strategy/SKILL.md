@@ -51,7 +51,6 @@ From the orchestrator hand-off:
 When Bridge is connected, read as needed:
 
 - `archimate://recipes/index`
-- `archimate://recipes/index`
 - `archimate://reference/archimate-view-patterns`
 - `archimate://reference/archimate-layers`
 - `archimate://reference/archimate-relationships`

@@ -22,6 +22,29 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
   first-contact only, the IEEE walks are the mill and the range, the TMS
   starter stays unexecuted.
 
+## [1.0.2] - 2026-12-11
+
+Accuracy and robustness pass over the pack and companion site, ahead of
+public launch. No skill behaviour changes.
+
+- Site: `why-soam.html` body version strings corrected to the current
+  release; OpenClaw added to the Agents host grid; images constrained to
+  container width (`site.css`).
+- Release gates: site-version checks in `scripts/check_release.py` and CI
+  now scan every `docs/*.html` page, not just `index.html`; malformed
+  plugin JSON reports a mismatch instead of a traceback.
+- Installer: empty or nonexistent `--skills-root` (and an unknown
+  `--agent` combined with it) exits non-zero; dangling-symlink
+  destinations refuse cleanly; Cursor installs no longer overwrite a
+  hand-written `.mdc` file; `install.sh`/`install.ps1` no longer select
+  the Windows `python3` Store stub over a real `python`.
+- Helpers: stdin read as UTF-8 (no cp1252 crash or mojibake); wrong-shape
+  JSON input returns a clean usage error; outline validators merge
+  duplicate headings (empty duplicate), compliance checklist accepts
+  numeric `1` from JSON; `SKILLS.md` index matches frontmatter, and the
+  duplicate MCP resource listing in `archi-capability-strategy` is removed.
+- Untracked npm-init `package.json` scaffold deleted; PR template added.
+
 ## [1.0.1] - 2026-09-08
 
 The orchestrator now has a goal path. Same `/archi-orchestrator`. Start the

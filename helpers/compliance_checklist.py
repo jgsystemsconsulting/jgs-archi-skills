@@ -25,9 +25,11 @@ CHECKS = [
 
 def evaluate(report: dict) -> list[str]:
     failed: list[str] = []
+    if not isinstance(report, dict):
+        return list(CHECKS)
     for check in CHECKS:
         val = report.get(check)
-        if val is True or val == "pass":
+        if val is True or val == 1 or val == "pass":
             continue
         failed.append(check)
     return failed
@@ -37,7 +39,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path, help="JSON object of check_id -> pass/fail")
     args = parser.parse_args(argv)
-    data = json.loads(args.report.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(args.report.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read report JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(data, dict):
+        print("error: report JSON must be an object", file=sys.stderr)
+        return 2
     failed = evaluate(data)
     if failed:
         print("compliance failures:")

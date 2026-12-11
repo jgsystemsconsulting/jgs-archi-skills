@@ -85,7 +85,13 @@ def _under(path: str, folder: str) -> bool:
 def validate_slice(slice_data: dict) -> list[dict]:
     layer_set = {f for f in DEFAULT_LAYER_FOLDERS if f != "Views"}
     findings: list[dict] = []
+    if not isinstance(slice_data, dict):
+        return [{"check_id": "folder_invalid_input", "object_refs": ["?"],
+                 "problem": "input is not an object",
+                 "proposed_alternative": "Export slice as a JSON object"}]
     for el in slice_data.get("elements") or []:
+        if not isinstance(el, dict):
+            continue
         eid = str(el.get("id") or "?")
         name = str(el.get("name") or "")
         etype = str(el.get("type") or el.get("element_type") or "")
@@ -119,6 +125,8 @@ def validate_slice(slice_data: dict) -> list[dict]:
                 "proposed_alternative": f"Move to {expected} (nested subfolder allowed)",
             })
     for view in slice_data.get("views") or []:
+        if not isinstance(view, dict):
+            continue
         vid = str(view.get("id") or "?")
         vname = str(view.get("name") or "")
         path = view.get("folder_path")
@@ -139,7 +147,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("slice", type=Path, help="Model-slice JSON path")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    try:
+        slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read slice JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(slice_data, dict):
+        print("error: slice JSON must be an object", file=sys.stderr)
+        return 2
     findings = validate_slice(slice_data)
     if args.json:
         print(json.dumps({"findings": findings, "ok": not findings}, indent=2))

@@ -59,7 +59,7 @@ def discover_skills(skills_root: Path) -> list[Path]:
 
 
 def _skill_parts(src: Path) -> tuple[str, str]:
-    text = (src / "SKILL.md").read_text(encoding="utf-8")
+    text = (src / "SKILL.md").read_text(encoding="utf-8-sig")
     desc, body = "", text
     if text.startswith("---"):
         end = text.find("\n---", 3)
@@ -82,8 +82,10 @@ def render_mdc(src: Path) -> str:
 
 
 def replace_dir(dest: Path) -> None:
-    if dest.exists():
-        if dest.is_symlink() or dest.is_file():
+    if dest.is_symlink():
+        dest.unlink()
+    elif dest.exists():
+        if dest.is_file():
             dest.unlink()
         else:
             shutil.rmtree(dest)
@@ -96,8 +98,8 @@ def install_native(
         print(f"  would install {src.name} -> {dest}")
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists():
-        if (dest / "SKILL.md").is_file() or dest.is_symlink():
+    if dest.is_symlink() or dest.exists():
+        if dest.is_symlink() or (dest / "SKILL.md").is_file():
             replace_dir(dest)
         else:
             raise SystemExit(f"refusing to overwrite non-skill path: {dest}")
@@ -120,6 +122,12 @@ def install_cursor(src: Path, dest: Path, *, dry: bool) -> None:
         print(f"  would write {src.name} -> {dest}")
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_dir() and not dest.is_symlink():
+        raise SystemExit(f"refusing to overwrite directory: {dest}")
+    if dest.is_file() and not dest.is_symlink():
+        prior = dest.read_text(encoding="utf-8", errors="replace")
+        if "jgs-archi-skills:" not in prior or "transformed for Cursor" not in prior:
+            raise SystemExit(f"refusing to overwrite non-generated path: {dest}")
     dest.write_text(render_mdc(src), encoding="utf-8")
     print(f"  wrote {src.name} -> {dest}")
 
@@ -135,7 +143,7 @@ def install_gemini(src: Path, dest: Path, *, dry: bool) -> None:
     if dry:
         print(f"  would install extension {src.name} -> {dest}")
         return
-    if dest.exists():
+    if dest.is_symlink() or dest.exists():
         known = (
             dest.is_symlink()
             or (
@@ -271,17 +279,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{name:9} {spec['kind']:7} {scope:14} {dest}")
         return 0
 
+    if args.agent not in ("all", *AGENTS):
+        parser.error(f"unknown agent '{args.agent}' (see --list-agents)")
+
     skills = discover_skills(args.skills_root)
     if not skills:
-        print("no skills to install")
-        return 0
+        print(f"error: no skills found under {args.skills_root}", file=sys.stderr)
+        return 1
 
     if args.agent == "all":
         chosen = [n for n, a in AGENTS.items() if a["in_all"]]
-    elif args.agent in AGENTS:
-        chosen = [args.agent]
     else:
-        parser.error(f"unknown agent '{args.agent}' (see --list-agents)")
+        chosen = [args.agent]
 
     for agent in chosen:
         install_one_agent(

@@ -18,7 +18,7 @@ from typing import Any
 
 
 def _norm(s: str) -> str:
-    s = (s or "").strip().lower()
+    s = (str(s) if s is not None else "").strip().lower()
     s = re.sub(r"\s+", " ", s)
     return s
 
@@ -27,6 +27,8 @@ def score_match(
     candidate_name: str, candidate_type: str | None, element: dict[str, Any]
 ) -> float:
     """Return 0..1 similarity. Exact name+type = 1.0; exact name only = 0.85."""
+    if not isinstance(element, dict):
+        return 0.0
     en = _norm(str(element.get("name", "")))
     et = _norm(str(element.get("type", element.get("element_type", ""))))
     cn = _norm(candidate_name)
@@ -64,7 +66,11 @@ def inspect_reuse(
       - ambiguous: multiple high matches, or only mid-score near-matches
     """
     scored: list[dict[str, Any]] = []
+    if not isinstance(inventory, list):
+        inventory = []
     for el in inventory:
+        if not isinstance(el, dict):
+            continue
         s = score_match(candidate_name, candidate_type, el)
         if s <= 0:
             continue
@@ -115,11 +121,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--json", action="store_true", help="Print full JSON result")
     args = parser.parse_args(argv)
-    raw = json.loads(args.inventory.read_text(encoding="utf-8"))
+    try:
+        raw = json.loads(args.inventory.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read inventory JSON: {exc}", file=sys.stderr)
+        return 2
     if isinstance(raw, dict):
         inventory = raw.get("elements") or raw.get("inventory") or []
-    else:
+    elif isinstance(raw, list):
         inventory = raw
+    else:
+        print("error: inventory JSON must be a list or object", file=sys.stderr)
+        return 2
+    if not isinstance(inventory, list):
+        print("error: inventory must be a list", file=sys.stderr)
+        return 2
     result = inspect_reuse(args.name, inventory, candidate_type=args.type)
     if args.json:
         print(json.dumps(result, indent=2))

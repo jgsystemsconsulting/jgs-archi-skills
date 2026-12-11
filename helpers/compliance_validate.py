@@ -59,6 +59,8 @@ def load_allowlist(path: Path | None = None) -> dict[str, Any]:
 def _index_elements(elements: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for el in elements:
+        if not isinstance(el, dict):
+            continue
         eid = str(el.get("id") or el.get("element_id") or "")
         if eid:
             out[eid] = el
@@ -95,10 +97,24 @@ def validate_slice(
       relationships: [{id?, type, source, target}, ...]
       view_usages?: [{view_id, element_id, name?, type?}, ...]
     """
+    if not isinstance(slice_data, dict):
+        return [_finding(
+            "element_type_known", ["?"],
+            "input is not an object",
+            "Export slice as a JSON object",
+        )]
     al = allowlist if allowlist is not None else load_allowlist(allowlist_path)
-    elements = list(slice_data.get("elements") or [])
-    relationships = list(slice_data.get("relationships") or [])
-    view_usages = list(slice_data.get("view_usages") or slice_data.get("usages") or [])
+    if not isinstance(al, dict):
+        al = {}
+    elements = slice_data.get("elements") or []
+    if not isinstance(elements, list):
+        elements = []
+    relationships = slice_data.get("relationships") or []
+    if not isinstance(relationships, list):
+        relationships = []
+    view_usages = slice_data.get("view_usages") or slice_data.get("usages") or []
+    if not isinstance(view_usages, list):
+        view_usages = []
 
     known_types = {_type_key(t) for t in (al.get("element_types") or [])}
     # preserve canonical casing map
@@ -110,6 +126,8 @@ def validate_slice(
 
     patterns: set[tuple[str, str, str]] = set()
     for pat in al.get("permitted_patterns") or []:
+        if not isinstance(pat, dict):
+            continue
         patterns.add(
             (
                 _type_key(str(pat.get("source", ""))),
@@ -126,6 +144,8 @@ def validate_slice(
 
     # --- element types ---
     for el in elements:
+        if not isinstance(el, dict):
+            continue
         eid = str(el.get("id") or el.get("element_id") or "?")
         et = str(el.get("type") or el.get("element_type") or "")
         tk = _type_key(et)
@@ -153,6 +173,8 @@ def validate_slice(
 
     # --- relationships ---
     for rel in relationships:
+        if not isinstance(rel, dict):
+            continue
         rid = str(rel.get("id") or rel.get("relationship_id") or "?")
         rtype = str(rel.get("type") or rel.get("relationship_type") or "")
         src = str(rel.get("source") or rel.get("source_id") or "")
@@ -237,6 +259,8 @@ def validate_slice(
 
     # --- abstraction consistency ---
     for el in elements:
+        if not isinstance(el, dict):
+            continue
         eid = str(el.get("id") or el.get("element_id") or "?")
         et = str(el.get("type") or el.get("element_type") or "")
         tk = _type_key(et)
@@ -262,6 +286,8 @@ def validate_slice(
 
     # also: relationship crossing wildly inconsistent layers without Association
     for rel in relationships:
+        if not isinstance(rel, dict):
+            continue
         rid = str(rel.get("id") or "?")
         src = str(rel.get("source") or rel.get("source_id") or "")
         tgt = str(rel.get("target") or rel.get("target_id") or "")
@@ -320,6 +346,8 @@ def validate_slice(
         # enrich usages with element names/types when missing
         enriched: list[dict[str, Any]] = []
         for u in view_usages:
+            if not isinstance(u, dict):
+                continue
             eid = str(u.get("id") or u.get("element_id") or "")
             el = by_id.get(eid, {})
             name = str(u.get("name") or el.get("name") or "")
@@ -384,7 +412,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--json", action="store_true", help="Emit findings as JSON")
     args = parser.parse_args(argv)
-    slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    try:
+        slice_data = json.loads(args.slice.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read slice JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(slice_data, dict):
+        print("error: slice JSON must be an object", file=sys.stderr)
+        return 2
     findings = validate_slice(slice_data, allowlist_path=args.allowlist)
     if args.json:
         print(json.dumps({"findings": findings, "ok": not findings}, indent=2))

@@ -65,7 +65,11 @@ def _blocks(text: str) -> dict[str, str]:
             continue
         start = m.end()
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        out[canon] = text[start:end]
+        # ponytail: duplicate headings merge instead of last-wins, so an
+        # empty duplicate placed first cannot hide a real later body (and
+        # vice versa). Upgrade: explicit duplicate_heading finding if a
+        # strict one-heading-per-section contract is ever required.
+        out[canon] = out.get(canon, "") + text[start:end]
     for m in LABEL.finditer(text):
         canon = _canon(m.group(1))
         if not canon or canon in out:
