@@ -19,7 +19,7 @@ Orchestrator-dispatched specialist. Not a primary user entrypoint.
 
 ## Purpose
 
-Establish explicit cross-layer traces (motivation to business to application to technology, plus strategy/implementation when in scope) via MCP relationships, and report missing links as gaps (SPEC-D-08 / OBJ-3).
+Establish explicit cross-layer traces across the full 6-tier vertical chain (`Motivation -> Strategy -> Business -> Application -> Technology/Physical -> Implementation & Migration`) via MCP relationships, audit `visualNesting` and direct versus derived edge duplication, and report missing or duplicated links as gaps (SPEC-D-08 / OBJ-3).
 
 ## Hard rules
 
@@ -52,7 +52,7 @@ Establish explicit cross-layer traces (motivation to business to application to 
 
 Discover & validate: `get-models`, `search-elements`, `search-relationships`, `get-element`, `get-relationships`, `find-concept-usage`, `get-views`, `get-view-contents`, `list-specializations`, `get-specialization-usage`, `validate-model`  
 Relate: `create-relationship`, `update-relationship`, `create-specialization`, `get-or-create-element` (only if hand-off allows bridge elements)  
-Authorized refactoring (user-approved only, `dryRun: true` preview first): `change-element-type`, `change-relationship-type`, `merge-elements`  
+Authorized refactoring and remediation (user-approved only; `dryRun: true` preview first where supported): `change-element-type`, `change-relationship-type`, `merge-elements`, `remove-from-view`, `delete-relationship`  
 Views: `create-view`, `add-to-view` for a traceability/overview view when requested
 
 ## Procedure
@@ -64,21 +64,27 @@ OBJ-4 coherence: before each create, search existing elements; run `helpers/reus
 Stop if confirmation is not approved.
 
 ### Step 1 — Inventory endpoints
-Check open models with `get-models` first; pass `modelId` on model-acting calls whenever 2 or more models are open. Search model for motivation, business, application, technology (and strategy/implementation) concepts named in the hand-off. Record IDs, and inspect profiles with `list-specializations` / `get-specialization-usage` when needed.
+Check open models with `get-models` first; pass `modelId` on model-acting calls whenever 2 or more models are open. Search model across all 6 vertical tiers (`Motivation -> Strategy -> Business -> Application -> Technology/Physical -> Implementation & Migration`) for concepts named in the hand-off. Record IDs, and inspect profiles with `list-specializations` / `get-specialization-usage` when needed.
 
 ### Step 2 — Expected traces
-Build the expected chain from the View Plan modelling sequence using `archimate://reference/archimate-metamodel.json` and `archimate://reference/archimate-specializations`.
+Build the expected full-chain vertical trace (`Motivation -> Strategy -> Business -> Application -> Technology/Physical -> Implementation & Migration` for the tiers in scope) from the View Plan modelling sequence using `archimate://reference/archimate-metamodel.json` and `archimate://reference/archimate-specializations`.
 
-### Step 3 — Existing edges
-Use `get-relationships` / `search-relationships` (`fields: "full"`) / `find-concept-usage` to list current links between endpoints.
+### Step 3 — Existing edges and visual nesting
+1. Use `get-relationships` / `search-relationships` (`fields: "full"`) / `find-concept-usage` to list current links between endpoints across all tiers in scope.
+2. Detect direct versus derived edge duplication: flag cases where a direct cross-layer edge coexists redundantly with an explicit intermediate derived chain (or vice versa) without silent deletion (`delete-relationship` requires explicit user authorization).
+3. When Bridge is connected, run `validate-model` with `checks: ["visualNesting"]` (or full checks) on target views. Remember `targetId` (child) and `relatedId` (parent) are diagram object IDs (`IDiagramModelArchimateObject`), not model element IDs, and non-ArchiMate containers like `Grouping` reset parent context. Map `targetId` and `relatedId` through `get-view-contents` to model `conceptId`s to verify whether any of the 5 structural backing types (`CompositionRelationship`, `AggregationRelationship`, `AssignmentRelationship`, `RealizationRelationship`, `SpecializationRelationship` in either direction) exists.
 
-### Step 4 — Fill gaps
-For each missing hop: propose relationship type from `archimate://reference/archimate-metamodel.json` / `archimate://reference/archimate-relationships`; create with `create-relationship` when on the approved path, passing `documentation` directly on create (plus optional `specialization` / `dryRun`, and `update-relationship` for post-create edits). Set type-conditional semantic attributes when applicable (`accessType` on Access, `influenceStrength` on Influence, `associationDirected` on directional Association) and never send a mismatched semantic attribute. Illegal combo → explain + alternative (COMP-02 / OBJ-5), never silent-apply. If user-authorized refactoring (`change-element-type`, `change-relationship-type`, `merge-elements`) is needed to repair an existing trace, preview with `dryRun: true` first and never run type changes inside a batch. When Bridge is connected, run `validate-model` (plus optional `helpers/compliance_validate.py` offline).
+### Step 4 — Fill gaps and propose remediation
+For each missing hop: propose relationship type from `archimate://reference/archimate-metamodel.json` / `archimate://reference/archimate-relationships`; create with `create-relationship` when on the approved path, passing `documentation` directly on create (plus optional `specialization` / `dryRun`, and `update-relationship` for post-create edits). Set type-conditional semantic attributes when applicable (`accessType` on Access, `influenceStrength` on Influence, `associationDirected` on directional Association) and never send a mismatched semantic attribute. Illegal combo → explain + alternative (COMP-02 / OBJ-5), never silent-apply.
+
+- For `visualNesting` findings: do not auto-create edges or silently delete view objects; propose either a user-authorized backing structural `create-relationship` (citing the mapped `conceptId`s) or un-nesting via `remove-from-view` / re-parenting, and mark unresolved choices as needs-user.
+- For direct versus derived edge duplication: record the redundant direct edge and intermediate derived path in `Trace Gap Table` and `Open questions` (needs-user); never call `delete-relationship` without explicit authorization.
+- If user-authorized refactoring (`change-element-type`, `change-relationship-type`, `merge-elements`) is needed to repair an existing trace, preview with `dryRun: true` first, run type changes outside `begin-batch`/`end-batch`, sync `idMap`/`relationshipIdMap` in `reuse_registry`, clean `doublePlacements` via `remove-from-view`, and re-check dropped specializations/semantic attributes. When Bridge is connected, run `validate-model` (plus optional `helpers/compliance_validate.py` offline).
 
 - Set the first documentation line to `Evidence: stated | inferred | existing - <source>` (CP-G4). Do not write a bare Rationale for an inferred why.
 
 ### Step 5 — Gap report
-List untraceable endpoints and broken chains without inventing business meaning.
+List untraceable endpoints, broken 6-tier vertical chains, unbacked `visualNesting` pairs (with mapped `conceptId`s), and direct versus derived edge duplications without inventing business meaning or silently deleting edges.
 
 ### Step 6 — Optional trace view
 If hand-off requests a trace view: create/update view and add traced elements/relationships.
@@ -99,9 +105,9 @@ CREATE_PATH payload plus a Trace Gap Table.
 | … | … | … | … |
 
 ### Trace Gap Table
-| Endpoint | Expected hop | Gap reason |
-|----------|--------------|------------|
-| … | … | … |
+| Endpoint | Expected hop / finding | Gap reason | Proposed action |
+|----------|------------------------|------------|-----------------|
+| … | missing hop \| unbacked nesting \| edge duplication | … | add edge \| un-nest \| needs-user |
 
 ### Views touched
 - …

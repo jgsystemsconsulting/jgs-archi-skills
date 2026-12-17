@@ -35,12 +35,15 @@ def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
     note_cf = (note or "").casefold()
     note_toks = _tokens(note)
 
+    views_by_id: dict[str, dict[str, str]] = {}
     affected: list[dict[str, str]] = []
     for v in views:
         if not isinstance(v, dict):
             continue
         vid = str(v.get("id") or "")
         name = str(v.get("name") or "")
+        if vid:
+            views_by_id[vid] = {"id": vid, "name": name}
         kws = v.get("keywords") or []
         if isinstance(kws, str):
             kws = [kws]
@@ -52,8 +55,36 @@ def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
             explicit = True
         overlap = note_toks & hay_toks
         strong = any(len(t) >= 4 for t in overlap)
-        if explicit or (overlap and strong) or (name and name.casefold() in note_cf):
+        if explicit or (overlap and strong):
             affected.append({"id": vid, "name": name})
+
+    affected_elements: list[dict[str, str]] = []
+    seen_elements: set[str] = set()
+    for el in elements:
+        if not isinstance(el, dict):
+            continue
+        eid = str(el.get("id") or "")
+        ename = str(el.get("name") or "")
+        etype = str(el.get("type") or "")
+        el_toks = _tokens(ename)
+        explicit_el = (
+            (bool(eid) and eid.casefold() in note_cf)
+            or (bool(ename) and ename.casefold() in note_cf)
+        )
+        el_overlap = note_toks & el_toks
+        el_strong = any(len(t) >= 4 for t in el_overlap)
+        if explicit_el or (el_overlap and el_strong):
+            el_key = eid or ename
+            if el_key and el_key not in seen_elements:
+                seen_elements.add(el_key)
+                entry: dict[str, str] = {"id": eid, "name": ename}
+                if etype:
+                    entry["type"] = etype
+                affected_elements.append(entry)
+            for raw_vid in el.get("view_ids") or []:
+                v_str = str(raw_vid)
+                if v_str in views_by_id:
+                    affected.append(dict(views_by_id[v_str]))
 
     seen: set[str] = set()
     uniq: list[dict[str, str]] = []
@@ -63,7 +94,10 @@ def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
             continue
         seen.add(key)
         uniq.append(a)
-    affected = uniq
+    affected = sorted(uniq, key=lambda item: (item["id"], item["name"]))
+    affected_elements = sorted(
+        affected_elements, key=lambda item: (item["id"], item["name"])
+    )
 
     affected_ids = {a["id"] for a in affected if a["id"]}
 
@@ -104,6 +138,7 @@ def plan_impact(note: str, inventory: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "affected_views": affected,
+        "affected_elements": affected_elements,
         "regenerate_scope": [a["id"] or a["name"] for a in affected],
         "must_reuse_element_ids": must_reuse,
         "exclusions": exclusions,
@@ -132,6 +167,13 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "affected_views:",
             ", ".join(f"{v.get('id')}({v.get('name')})" for v in plan["affected_views"])
+            or "(none)",
+        )
+        print(
+            "affected_elements:",
+            ", ".join(
+                f"{e.get('id')}({e.get('name')})" for e in plan["affected_elements"]
+            )
             or "(none)",
         )
         print("must_reuse:", ", ".join(plan["must_reuse_element_ids"]) or "(none)")

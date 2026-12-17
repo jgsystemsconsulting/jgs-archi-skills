@@ -181,6 +181,23 @@ Maintain a **run-scoped** map for the modelling session (orchestrator hand-off f
 - **Specializations (`IProfile`):** Read `archimate://reference/archimate-specializations` and inspect existing profiles with `list-specializations` / `get-specialization-usage` before introducing domain stereotypes. Manage profiles with `create-specialization`, `update-specialization`, `delete-specialization`, or pass inline `specialization` on `create-element`, `create-relationship`, `update-element`, or `update-relationship`.
 - **Refactoring tools (`change-element-type`, `change-relationship-type`, `merge-elements`):** Reserved for user-authorized remediation (`archi-model-qa`, `archi-traceability`, or orchestrator-directed cleanup). Always run with `dryRun: true` first to inspect impact (`idMap`, `relationshipIdMap`, parallel/double-placement warnings, dropped specializations/semantic attributes), then apply only after confirmation (NG-3). Note that `change-element-type` refuses Junctions and resets specializations, and `change-element-type` / `change-relationship-type` cannot run inside a `begin-batch`/`end-batch` block.
 
+### Multi-plateau lifecycle rules (Baseline, Transition, Target, Migration)
+
+- When a run targets Baseline, Transition, Target, Gap, and Migration deliverables, coordinate `Plateau`, `Gap`, `WorkPackage`, `Deliverable`, and `ImplementationEvent` artefacts following `archimate://recipes/roadmap-migration`.
+- Keep Baseline and Target concepts, folders (e.g., distinct Baseline vs Target subfolders under `Implementation & Migration` or layer folders), and views distinct; never overwrite or delete Baseline elements or views to model Transition or Target states.
+- Record plateau assumptions, gap closures, and baseline-vs-target deltas in view rationale (`helpers/rationale_schema.py`) and the run completion summary (`helpers/completion_summary_schema.py`).
+
+### Brownfield Change / Refactor sequence (in-place)
+
+1. **Discover:** Call `get-models` (pass `modelId` whenever 2+ models are open), `search-elements`, `get-views`, and `get-view-contents` to build an inventory snapshot (`views`, `elements`).
+2. **Impact plan:** Run `python helpers/nl_change_impact.py note.txt inventory.json` (deterministic matching over both views and elements, returning `affected_views`, `affected_elements`, `regenerate_scope`, `must_reuse_element_ids`, `exclusions`, `notes`).
+3. **Confirm & preview:** Present the impact plan and proposed in-place refactors; obtain explicit user confirmation before mutating (NG-3), and run `change-element-type`, `change-relationship-type`, or `merge-elements` with `dryRun: true` first to inspect `idMap`, `relationshipIdMap`, `parallelRelationships`, `doublePlacements`, dropped `specialization` profiles, reset figures, and dropped semantic attributes.
+4. **Execute safely (batch & ordering rules):**
+   - Run `change-element-type` (use `invalidRelationships` `"to-association"` only when user-authorized; refuses Junctions) and `change-relationship-type` **outside** any `begin-batch`/`end-batch` block (`BATCH_ALREADY_ACTIVE` fails non-dry-run type changes inside a batch).
+   - Run `change-element-type` outside batch first if `merge-elements` source/target types differ. Note `merge-elements` cannot merge elements created in the same uncommitted batch and triggers `BatchClosingCommand` (closing an active batch to everything except additional `merge-elements` calls until `end-batch`); execute `merge-elements` outside a batch or strictly last before `end-batch`.
+   - Sync the run-scoped `reuse_registry` with `idMap` and `relationshipIdMap` (`sourceId` -> `targetId`), clean unwanted `doublePlacements` via `remove-from-view`, and re-check or re-apply dropped `specialization` profiles, box figures, and type-conditional semantic attributes (`accessType`, `influenceStrength`, `associationDirected`).
+5. **Verify & document:** Run live `validate-model` on affected views/model, update rationale deltas (refactor lineage and preserved reuse IDs), and validate rationale and completion summary offline.
+
 ## Compliance (COMP-01, COMP-02, OBJ-5 / COMP-03+)
 
 Binding for ArchiMate legality and consistency. Violations are **explained** with a **compliant alternative proposed**. Never silent-apply illegal types, edges, or renames (COMP-02 / NG-3).
@@ -191,6 +208,12 @@ Binding for ArchiMate legality and consistency. Violations are **explained** wit
 2. Read relevant recipes/view-patterns before non-trivial structure (see Recipe section below).
 3. Run live `validate-model` (checks: `relationshipLegality`, `viewpointConformance`, `visualNesting`, `semanticAttributes`, `orphanElements`; optional `viewId` and `viewpoint` filters) after structural writes to verify model and view conformance.
 4. On violation: stop the illegal create; report problem + alternative; wait for user/orchestrator choice.
+
+### Full-chain traceability, visualNesting, and edge-duplication checks
+
+- **Full-chain traceability:** Trace 6-tier vertical chains (`Motivation -> Strategy -> Business -> Application -> Technology/Physical -> Implementation & Migration`) when cross-layer scope applies; report untraceable endpoints and broken chains without inventing business meaning.
+- **`visualNesting` ID mapping and remediation:** `validate-model` `checks: ["visualNesting"]` returns `targetId` (child) and `relatedId` (parent) as **diagram object IDs**, not model element IDs, and resets parent context across non-ArchiMate containers such as `Grouping`. Map `targetId` and `relatedId` via `get-view-contents` to model `conceptId`s, verify the 5 structural backing types (`CompositionRelationship`, `AggregationRelationship`, `AssignmentRelationship`, `RealizationRelationship`, `SpecializationRelationship` in either direction), and propose either a user-authorized backing `create-relationship` or un-nesting via `remove-from-view` / re-parenting. Never silent-apply.
+- **Direct-vs-derived edge duplication:** Flag redundant direct cross-layer edges that coexist with an explicit intermediate derived chain (or vice versa) via explain-and-propose; never call `delete-relationship` silently without explicit user authorization.
 
 ### Known rejections and legal forms (targeted)
 
@@ -254,10 +277,10 @@ python helpers/rationale_schema.py --bundle DIR|bundle.json [--json]
 ### NL-change regeneration (RATE-02)
 
 1. User supplies a natural-language change note; skill may interpret free text into structured keywords, but offline impact planning stays deterministic.
-2. Build a view/element inventory snapshot (`views[{id,name,keywords?}]`, `elements[{id,name,shared?,view_ids?}]`).
+2. Build a view/element inventory snapshot (`views[{id,name,keywords?}]`, `elements[{id,name,type?,shared?,view_ids?}]`).
 3. Run impact plan: `python helpers/nl_change_impact.py note.txt inventory.json`
-4. Impact plan fields: `affected_views`, `regenerate_scope`, `must_reuse_element_ids`, `exclusions`, `notes`.
-5. Before regenerate: require the impact plan; reuse every ID in `must_reuse_element_ids`; never recreate shared concepts as duplicates; never auto-apply without user confirmation (NG-3).
+4. Impact plan fields: `affected_views`, `affected_elements`, `regenerate_scope`, `must_reuse_element_ids`, `exclusions`, `notes`.
+5. Before regenerate or in-place refactor: require the impact plan; reuse every ID in `must_reuse_element_ids`; never recreate shared concepts as duplicates; follow the Brownfield Change / Refactor sequence above (`dryRun: true` preview, batch rules, `idMap` registry sync, `doublePlacements` cleanup, post-refactor `validate-model`); never auto-apply without user confirmation (NG-3).
 6. Regenerate only listed views (layout/layer specialists as needed); update rationale deltas; re-validate rationale.
 
 ### Completion summary (RATE-03)

@@ -78,8 +78,43 @@ class T(unittest.TestCase):
     def test_no_match(self):
         plan = plan_impact("change the color scheme only", INVENTORY)
         self.assertEqual(plan["affected_views"], [])
+        self.assertEqual(plan["affected_elements"], [])
         self.assertEqual(plan["must_reuse_element_ids"], [])
         self.assertTrue(plan["notes"])
+
+    def test_element_level_match_propagates_views_and_type(self):
+        inv = {
+            "views": INVENTORY["views"],
+            "elements": [
+                {
+                    "id": "el-erp",
+                    "name": "Legacy Billing Engine",
+                    "type": "ApplicationComponent",
+                    "shared": True,
+                    "view_ids": ["v-app", "v-missing"],
+                },
+                {
+                    "id": "el-node",
+                    "name": "Primary Compute Host",
+                    "type": "Node",
+                    "shared": False,
+                    "view_ids": ["v-tech"],
+                },
+            ],
+        }
+        plan = plan_impact(
+            "Refactor Legacy Billing Engine to ApplicationService and inspect el-node",
+            inv,
+        )
+        el_ids = {e["id"] for e in plan["affected_elements"]}
+        self.assertEqual(el_ids, {"el-erp", "el-node"})
+        erp = next(e for e in plan["affected_elements"] if e["id"] == "el-erp")
+        self.assertEqual(erp["type"], "ApplicationComponent")
+        view_ids = {v["id"] for v in plan["affected_views"]}
+        self.assertEqual(view_ids, {"v-app", "v-tech"})
+        self.assertNotIn("v-missing", view_ids)
+        self.assertIn("el-erp", plan["must_reuse_element_ids"])
+        self.assertEqual(sorted(plan["regenerate_scope"]), ["v-app", "v-tech"])
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as td:
