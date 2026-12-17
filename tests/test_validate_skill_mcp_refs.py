@@ -35,8 +35,22 @@ def run_validator(skills_root: Path) -> subprocess.CompletedProcess[str]:
 class ValidateSkillMcpRefsTests(unittest.TestCase):
     def setUp(self) -> None:
         data = json.loads(INVENTORY.read_text(encoding="utf-8"))
-        self.assertEqual(data.get("tool_count"), 69)
-        self.assertEqual(data.get("resource_count"), 14)
+        self.assertEqual(data.get("tool_count"), 74)
+        self.assertEqual(data.get("resource_count"), 15)
+        self.assertEqual(len(data.get("tools", [])), 74)
+        self.assertEqual(len(data.get("resources", [])), 15)
+        for tool in (
+            "validate-model",
+            "get-models",
+            "change-element-type",
+            "change-relationship-type",
+            "merge-elements",
+        ):
+            self.assertIn(tool, data["tools"])
+        self.assertIn(
+            "archimate://reference/archimate-metamodel.json",
+            data["resources"],
+        )
 
     def _write_skill(self, root: Path, body: str) -> None:
         d = root / "sample-skill"

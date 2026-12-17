@@ -45,11 +45,11 @@ Improve readability of target Archi views using inventory layout and presentatio
 
 ## MCP tools
 
-Assess: `assess-layout`, `get-view-contents`, `detect-hub-elements`, `export-view`
+Assess: `get-models`, `assess-layout`, `get-view-contents`, `detect-hub-elements`, `export-view`
 Layout: `auto-layout-and-route`, `layout-flat-view`, `layout-within-group`, `arrange-groups`, `optimize-group-order`, `apply-positions`
 Spacing: `adjust-view-spacing`, `apply-spacing-recommendations`, `apply-element-spacing-recommendations`, `apply-group-spacing-recommendations`, `resize-elements-to-fit`
 Connections: `auto-route-connections`, `auto-connect-view`
-Notes/groups: `add-group-to-view`, `add-note-to-view`, `update-view-object` when hand-off allows
+Notes/groups: `add-to-view`, `add-group-to-view`, `add-note-to-view`, `update-view-object`, `update-view-connection`, `clear-view` when hand-off allows (preview supporting view-object mutations such as `add-to-view`, `update-view-object`, `update-view-connection`, `apply-positions`, and `clear-view` with `dryRun: true` before risky edits)
 
 ## Procedure
 
@@ -60,7 +60,7 @@ OBJ-4 coherence: before each create, search existing elements; run `helpers/reus
 Stop without approval.
 
 ### Step 1 — Baseline
-`get-view-contents` + `assess-layout` on each target view. Record issues (overlaps, hubs, spacing).
+Check `get-models` first; pass `modelId` on model-acting calls whenever 2 or more models are open. Run `get-view-contents` + `assess-layout` on each target view. Record issues (overlaps, hubs, spacing).
 
 ### Step 2 — Choose strategy
 - Structure views with more than about 10 elements: grouped or nested (`add-group-to-view` / `parentViewObjectId`). Flat needs a recorded reason in the hand-back.

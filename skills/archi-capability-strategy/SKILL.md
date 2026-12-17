@@ -19,7 +19,7 @@ Orchestrator-dispatched specialist. Not a primary user entrypoint.
 
 ## Purpose
 
-Model the **strategy** concern set: Capabilities, resources, courses of action, value streams, and strategic alignment to motivation outcomes.
+Model the **strategy** concern set: `Capability`, `ValueStream`, `Resource`, `CourseOfAction`, and strategic alignment to motivation `Outcome` elements, including ValueStream-to-Capability cross-mapping.
 
 Create or reuse elements, relationships, and views through the JGS Archi Bridge MCP after the user approves the View Plan (SPEC-D layer body / OBJ-3).
 
@@ -51,9 +51,11 @@ From the orchestrator hand-off:
 When Bridge is connected, read as needed:
 
 - `archimate://recipes/index`
+- `archimate://reference/archimate-metamodel.json`
 - `archimate://reference/archimate-view-patterns`
 - `archimate://reference/archimate-layers`
 - `archimate://reference/archimate-relationships`
+- `archimate://reference/archimate-specializations`
 
 Offline: state what you would read and continue with plain-language types consistent with inventory policy.
 
@@ -61,10 +63,10 @@ Offline: state what you would read and continue with plain-language types consis
 
 Typical sequence (names must exist in `docs/mcp/archi-bridge-inventory.json`):
 
-1. Discover: `search-elements`, `get-element`, `get-views`, `get-view-contents`, `find-concept-usage`, `get-relationships`
-2. Reuse/create elements: `get-or-create-element`, `create-element`, `update-element`
-3. Structure: `create-relationship`, `create-view`, `add-to-view`, `update-view`
-4. Optional batch: `begin-batch` / `end-batch` / `bulk-mutate` when many safe creates are confirmed
+1. Discover & scope: `get-models`, `search-elements`, `search-relationships`, `get-element`, `get-views`, `get-view-contents`, `find-concept-usage`, `get-relationships`, `list-specializations`, `get-specialization-usage`
+2. Reuse/create elements: `get-or-create-element`, `create-element`, `update-element`, `create-specialization`
+3. Structure & validate: `create-relationship`, `update-relationship`, `create-view`, `add-to-view`, `update-view`, `validate-model`
+4. Optional batch: `begin-batch` / `end-batch` / `bulk-mutate` when many safe creates are confirmed (preview large or risky batches with `dryRun: true` first)
 
 Never invent tool names.
 
@@ -76,9 +78,10 @@ If confirmation status is not approved: return status `blocked` and stop.
 
 ### Step 1 — Orient
 
-1. Restate layer scope and target viewpoints (Capability map / strategy viewpoint).
-2. Read recipe/index resources for patterns (no table dumps).
-3. Search existing model for concepts named in the intent and hand-off.
+1. Restate layer scope and target viewpoints (Capability Map, Value Stream, Strategy, Outcome Realization, Resource Map).
+2. Check `get-models` when multiple models may be open; pass `modelId` on model-acting calls whenever 2 or more models are open.
+3. Read `archimate://reference/archimate-metamodel.json`, recipe/index resources, and `archimate://reference/archimate-specializations` (no table dumps).
+4. Search existing model for concepts named in the intent and hand-off, and check existing profiles with `list-specializations` / `get-specialization-usage`.
 
 ### Step 2 — Element set
 
@@ -87,14 +90,16 @@ For each concept in scope:
 1. `search-elements` (and `get-or-create-element` when appropriate).
 2. Reuse IDs when the same real-world concept already exists.
 3. Create only when missing; keep names consistent across views.
-4. Prefer types appropriate to the **strategy** layer per MCP reference resources.
+4. Prefer strategy concepts (`Capability`, `ValueStream`, `Resource`, `CourseOfAction`) and alignment to `Outcome` per `archimate://reference/archimate-metamodel.json`. Use inline `specialization` (or `create-specialization`) only when domain stereotypes are warranted.
 5. Set the first documentation line to `Evidence: stated | inferred | existing - <source>` (CP-G4). Do not write a bare Rationale for an inferred why.
+6. Preview large or risky element batches with `dryRun: true` before committing.
 
 ### Step 3 — Relationships
 
-1. Connect elements with inventory-legal relationship tools.
-2. Before each edge, confirm source/target types against MCP relationship reference when unsure.
-3. On illegal combination: explain, propose compliant alternative, do **not** silent-apply.
+1. Connect elements with `create-relationship`, passing `documentation` directly on create (and optional `specialization` / `dryRun`; use `update-relationship` for later edits). Set type-conditional semantic attributes when applicable (`accessType`, `influenceStrength`, `associationDirected`) and never send a semantic attribute for a mismatched relationship type.
+2. For `Capability` and `ValueStream` cross-mapping (`ValueStream` stages, `Capability`, `Resource`, `CourseOfAction`, `Outcome`): `FlowRelationship`, `TriggeringRelationship`, `ServingRelationship`, and `AssociationRelationship` are ArchiMate-3.2 legal between `Capability` and `ValueStream` pairs (and between `Capability` pairs or `ValueStream` pairs). Distinguish language legality from layout convention: un-edged left-to-right placement (`add-to-view` order preserved by archi-layout) is JGS's optional overview-map convention when stage sequence suffices, whereas genuine flows, triggers, or dependencies use legal edges.
+3. Before each edge, confirm source/target types against `archimate://reference/archimate-metamodel.json` or `archimate://reference/archimate-relationships` when unsure.
+4. On illegal combination: explain, propose compliant alternative, do **not** silent-apply.
 
 ### Step 4 — Views
 
@@ -106,7 +111,7 @@ For each concept in scope:
 
 1. Every created element appears in at least one intended view (or is justified as shared structure).
 2. Naming consistent; duplicates minimised.
-3. Optional compliance: build a small model-slice JSON and run `python helpers/compliance_validate.py slice.json` (or thin `compliance_checklist.py`); hand back findings with problem + proposed alternative — never silent-apply.
+3. When Bridge is connected, run `validate-model` (scoped to `viewId` / `viewpoint`) to verify relationship legality, viewpoint conformance, visual nesting, semantic attributes, and orphan elements. Offline/supplemental compliance: build a small model-slice JSON and run `python helpers/compliance_validate.py slice.json` (or thin `compliance_checklist.py`); hand back findings with problem + proposed alternative — never silent-apply.
 
 ### Step 6 — Hand-back
 

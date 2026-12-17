@@ -42,37 +42,41 @@ Run compliance and coherence checks on the working model/views: element types, r
 
 ## MCP resources
 
+- `archimate://reference/archimate-metamodel.json`
 - `archimate://reference/archimate-layers`
 - `archimate://reference/archimate-relationships`
+- `archimate://reference/archimate-specializations`
 - `archimate://reference/archimate-view-patterns`
 - `archimate://recipes/index`
 
 ## MCP tools
 
-Read: `get-views`, `get-view-contents`, `get-element`, `get-relationships`, `search-elements`, `find-concept-usage`, `get-model-info`, `get-folders`, `get-folder-tree`  
-Optional authorized fix: `update-element`, `update-relationship`, `create-relationship`, `delete-relationship`, `move-to-folder` (only listed, user-approved fixes)
+Read: `get-models`, `get-views`, `get-view-contents`, `get-element`, `get-relationships`, `search-elements`, `search-relationships`, `find-concept-usage`, `get-model-info`, `get-folders`, `get-folder-tree`, `list-specializations`, `get-specialization-usage`, `validate-model`  
+Optional authorized fix: `update-element`, `update-relationship`, `create-relationship`, `delete-relationship`, `move-to-folder`, `change-element-type`, `change-relationship-type`, `merge-elements` (only listed, user-approved fixes; preview refactoring tools with `dryRun: true` first and never run type changes inside a batch)
 
 ## Procedure
 
 OBJ-4 coherence: before each create, search existing elements; run `helpers/reuse_inspect.py` on the snapshot when useful; apply `helpers/naming_convention.py` normalize; update run-scoped `reuse_registry`; never auto-merge `ambiguous`. Hand-back must list **reused** vs **created** IDs.
 
-OBJ-5 compliance: build a model-slice JSON from scope; run `helpers/compliance_validate.py`; surface every finding with problem + proposed_alternative. Live: also read MCP relationship/layer resources. Never silent-apply.
+OBJ-5 compliance: when live Bridge is connected, call `validate-model` (covering all 5 checks: `relationshipLegality`, `viewpointConformance`, `visualNesting`, `semanticAttributes`, `orphanElements`; optional `viewId` and `viewpoint` filters) and consult `archimate://reference/archimate-metamodel.json` and `archimate://reference/archimate-specializations`. Also build a model-slice JSON from scope and run `helpers/compliance_validate.py`; surface every finding with problem + proposed_alternative. Never silent-apply.
 
 ### Step 1 — Scope gather
-Load target views and related elements/relationships into a slice snapshot when offline validation is needed. Call `get-folder-tree`, join ancestor folder names with `/` onto each element's and view's `folder_path`, then run `folder_convention.py`. Missing tree is needs-user / blocked, not a silent skip.
+Check open models with `get-models` first; pass `modelId` on model-acting calls whenever 2 or more models are open. Load target views and related elements/relationships (including `search-relationships` with `fields: "full"` for relationship documentation and semantic attributes) into a slice snapshot when offline validation is needed. Call `get-folder-tree`, join ancestor folder names with `/` onto each element's and view's `folder_path`, then run `folder_convention.py`. Missing tree is needs-user / blocked, not a silent skip.
 
 ### Step 2 — Check dimensions
-1. Element types coherent with layer/viewpoint purpose: MCP layers + `compliance_validate` element_type_known
-2. Relationship source/target combinations and permitted types: MCP relationships + validator endpoints/type checks
-3. Abstraction-level consistency: validator abstraction_level_consistent
-4. Duplicate concepts (same name/type near-matches): search snapshot + `reuse_inspect` / duplicate_label conflicts
-5. Cross-view naming consistency: `naming_convention.detect_conflicts` and/or validator cross_view_naming_consistent
-6. Orphans not justified by hand-off
-7. Unresolved `ambiguous` reuse decisions still open in the registry
-8. Undispositioned hand-off candidates (CP-G3). A candidate with no captured / folded / needs-user / out-of-scope row is a finding; explain and propose (ask the user, or fold with a reason). Never silent-drop.
-9. Documentation house style (Evidence line on elements, not type restatement): docs_coverage --require-evidence
-10. Aspect naming hints: naming_convention aspect-hints (low severity; never auto-rename)
-11. Folder placement: folder_convention.py on a slice that includes folder_path (propose move-to-folder)
+1. Live bridge oracle: `validate-model` checks `relationshipLegality`, `viewpointConformance`, `visualNesting`, `semanticAttributes`, and `orphanElements` against ArchiMate 3.2 (`archimate://reference/archimate-metamodel.json`)
+2. Element types coherent with layer/viewpoint purpose: `archimate://reference/archimate-metamodel.json` / MCP layers + `compliance_validate` element_type_known
+3. Relationship source/target combinations, permitted types, and semantic attributes (`accessType` on Access, `influenceStrength` on Influence, `associationDirected` on Association): live `validate-model` + MCP relationships + validator endpoints/type checks
+4. Abstraction-level consistency: validator abstraction_level_consistent
+5. Duplicate concepts (same name/type near-matches): search snapshot + `reuse_inspect` / duplicate_label conflicts (propose `merge-elements` with `dryRun: true` preview only when user-authorized)
+6. Cross-view naming consistency: `naming_convention.detect_conflicts` and/or validator cross_view_naming_consistent
+7. Orphans not justified by hand-off (`validate-model` `orphanElements`)
+8. Unresolved `ambiguous` reuse decisions still open in the registry
+9. Undispositioned hand-off candidates (CP-G3). A candidate with no captured / folded / needs-user / out-of-scope row is a finding; explain and propose (ask the user, or fold with a reason). Never silent-drop.
+10. Documentation house style (Evidence line on elements, rationale on relationships via `search-relationships` `fields: "full"` / `get-relationships`): docs_coverage --require-evidence
+11. Specialization consistency: `list-specializations` and `get-specialization-usage` against `archimate://reference/archimate-specializations`
+12. Aspect naming hints: naming_convention aspect-hints (low severity; never auto-rename)
+13. Folder placement: folder_convention.py on a slice that includes folder_path (propose `move-to-folder`)
 
 ### Step 3 — Findings file
 Write structured findings (markdown + optional slice JSON for `compliance_validate` / thin checklist JSON).

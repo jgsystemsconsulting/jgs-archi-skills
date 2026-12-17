@@ -60,13 +60,13 @@ Other hosts (Claude Desktop, Cline, Cursor): see the jgs-archi-mcp README.
 
 ## Offline inventory
 
-Canonical offline allowlist (69 tools, 14 resources):
+Canonical offline allowlist (74 tools, 15 resources):
 
 ```text
 docs/mcp/archi-bridge-inventory.json
 ```
 
-Source: jgs-archi-mcp README "Available Tools" catalog + `ResourceHandler` URI map, captured 2026-08-27.
+Source: jgs-archi-mcp README "Available Tools" catalog + `ResourceHandler` URI map, captured 2026-12-17.
 
 When Archi is running, live `tools/list` / resource list is preferred for discovery. CI and structural checks use the inventory file so validation works offline.
 

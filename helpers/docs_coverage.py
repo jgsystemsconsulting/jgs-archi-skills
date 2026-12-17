@@ -6,10 +6,11 @@
 Eval-loop gate helper. Verifies that every element and relationship in the
 slice carries a meaningful documentation field: present, non-empty, not a
 bare placeholder, not merely a restatement of the name. Relationship
-documentation reaches the slice via the exporter, which joins recorded
-update-relationship transcript entries (the bridge read tools do not expose
-relationship documentation). Findings follow the same JSON shape as
-compliance_validate.py. Does not call MCP. Does not mutate the model.
+documentation reaches the slice via the exporter or via
+`search-relationships` (`fields: "full"`), and `create-relationship` accepts
+`documentation` directly alongside `update-relationship` edits. Findings follow
+the same JSON shape as compliance_validate.py. Does not call MCP. Does not
+mutate the model.
 """
 from __future__ import annotations
 

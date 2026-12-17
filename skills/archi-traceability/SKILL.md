@@ -42,14 +42,17 @@ Establish explicit cross-layer traces (motivation to business to application to 
 ## MCP resources
 
 - `archimate://recipes/index`
+- `archimate://reference/archimate-metamodel.json`
 - `archimate://reference/archimate-relationships`
 - `archimate://reference/archimate-layers`
+- `archimate://reference/archimate-specializations`
 - `archimate://reference/archimate-view-patterns`
 
 ## MCP tools
 
-Discover: `search-elements`, `get-element`, `get-relationships`, `find-concept-usage`, `get-views`, `get-view-contents`  
-Relate: `create-relationship`, `get-or-create-element` (only if hand-off allows bridge elements)  
+Discover & validate: `get-models`, `search-elements`, `search-relationships`, `get-element`, `get-relationships`, `find-concept-usage`, `get-views`, `get-view-contents`, `list-specializations`, `get-specialization-usage`, `validate-model`  
+Relate: `create-relationship`, `update-relationship`, `create-specialization`, `get-or-create-element` (only if hand-off allows bridge elements)  
+Authorized refactoring (user-approved only, `dryRun: true` preview first): `change-element-type`, `change-relationship-type`, `merge-elements`  
 Views: `create-view`, `add-to-view` for a traceability/overview view when requested
 
 ## Procedure
@@ -61,16 +64,16 @@ OBJ-4 coherence: before each create, search existing elements; run `helpers/reus
 Stop if confirmation is not approved.
 
 ### Step 1 — Inventory endpoints
-Search model for motivation, business, application, technology (and strategy/implementation) concepts named in the hand-off. Record IDs.
+Check open models with `get-models` first; pass `modelId` on model-acting calls whenever 2 or more models are open. Search model for motivation, business, application, technology (and strategy/implementation) concepts named in the hand-off. Record IDs, and inspect profiles with `list-specializations` / `get-specialization-usage` when needed.
 
 ### Step 2 — Expected traces
-Build the expected chain from the View Plan modelling sequence.
+Build the expected chain from the View Plan modelling sequence using `archimate://reference/archimate-metamodel.json` and `archimate://reference/archimate-specializations`.
 
 ### Step 3 — Existing edges
-Use `get-relationships` / `find-concept-usage` to list current links between endpoints.
+Use `get-relationships` / `search-relationships` (`fields: "full"`) / `find-concept-usage` to list current links between endpoints.
 
 ### Step 4 — Fill gaps
-For each missing hop: propose relationship type from MCP relationship reference; create with `create-relationship` when on the approved path. Illegal combo → explain + alternative (COMP-02 / OBJ-5), never silent-apply. Optional: validate proposed edges via `helpers/compliance_validate.py` on a slice before create.
+For each missing hop: propose relationship type from `archimate://reference/archimate-metamodel.json` / `archimate://reference/archimate-relationships`; create with `create-relationship` when on the approved path, passing `documentation` directly on create (plus optional `specialization` / `dryRun`, and `update-relationship` for post-create edits). Set type-conditional semantic attributes when applicable (`accessType` on Access, `influenceStrength` on Influence, `associationDirected` on directional Association) and never send a mismatched semantic attribute. Illegal combo → explain + alternative (COMP-02 / OBJ-5), never silent-apply. If user-authorized refactoring (`change-element-type`, `change-relationship-type`, `merge-elements`) is needed to repair an existing trace, preview with `dryRun: true` first and never run type changes inside a batch. When Bridge is connected, run `validate-model` (plus optional `helpers/compliance_validate.py` offline).
 
 - Set the first documentation line to `Evidence: stated | inferred | existing - <source>` (CP-G4). Do not write a bare Rationale for an inferred why.
 

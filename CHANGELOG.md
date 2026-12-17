@@ -8,6 +8,20 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
 
 ## [Unreleased]
 
+- ArchiMate 3.2 and JGS Archi Bridge v1.10.0 alignment: MCP inventory and
+  documentation updated to 74 tools and 15 resources (`get-models`,
+  `validate-model`, `change-element-type`, `change-relationship-type`,
+  `merge-elements`, and `archimate://reference/archimate-metamodel.json`).
+- Viewpoint selection matrix expanded from 12 to all 25 ArchiMate 3.2
+  Appendix C / Archi viewpoints with `archi_id` mapping and canonical
+  `overview` / `coherence` / `detail` abstraction tags (`mixed` and `both`
+  retained as aliases).
+- Shared modelling contract and specialists updated for live `validate-model`
+  and `archimate-metamodel.json` conformance, direct `documentation` on
+  `create-relationship`, type-conditional semantic attributes (`accessType`,
+  `influenceStrength`, `associationDirected`), `IProfile` specializations,
+  `dryRun` previews, multi-model `modelId` scoping, authorized refactoring
+  tools, and accurate Capability / ValueStream cross-mapping legality.
 - Papers and adoption pack lands in the tracked tree: `docs/papers/` markdown
   set, `docs/papers/landing.md`, both IEEE PDFs, both TeX sources, `soam.bib`,
   and the two build scripts, so README and companion links resolve on GitHub.

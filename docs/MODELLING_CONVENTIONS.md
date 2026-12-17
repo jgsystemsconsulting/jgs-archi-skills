@@ -47,8 +47,13 @@ type name.
 Say why the dependency exists (who needs what, which flow, which
 realization). Do not write the relationship type as the documentation.
 
-`create-relationship` takes no documentation parameter. Set documentation
-with `update-relationship` immediately after create (CREATE_PATH).
+Pass `documentation` directly on `create-relationship` (and use
+`update-relationship` for post-create edits). When creating or editing
+Access, Influence, or Association relationships, set type-conditional
+semantic attributes where applicable (`accessType` on Access,
+`influenceStrength` on Influence, `associationDirected` on Association);
+never pass a semantic attribute for a mismatched relationship type
+(CREATE_PATH).
 
 ## Folder structure
 
