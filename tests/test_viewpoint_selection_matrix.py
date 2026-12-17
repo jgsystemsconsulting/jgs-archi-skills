@@ -31,7 +31,13 @@ class TestMatrix(unittest.TestCase):
         keys = {c["key"] for c in data["candidates"]}
         self.assertIn("motivation", keys)
         self.assertIn("application-structure", keys)
-        self.assertGreaterEqual(len(keys), 8)
+        self.assertIn("value-stream", keys)
+        self.assertIn("stakeholder", keys)
+        self.assertIn("organization", keys)
+        self.assertIn("migration", keys)
+        self.assertEqual(len(keys), 25)
+        for cand in data["candidates"]:
+            self.assertTrue(cand.get("archi_id"), cand)
 
     def test_rank_multi_stakeholder(self) -> None:
         intent = {
@@ -107,6 +113,33 @@ class TestMatrix(unittest.TestCase):
         ]
         for word in forbidden:
             self.assertNotIn(word, src)
+
+    def test_coherence_canonical_and_aliases(self) -> None:
+        for raw, expected in (
+            ("coherence", "coherence"),
+            ("mixed", "coherence"),
+            ("both", "coherence"),
+            ("details", "detail"),
+        ):
+            norm = vsm.normalize_intent(
+                {
+                    "stakeholders": ["architect"],
+                    "concerns": ["alignment"],
+                    "purpose": "decide",
+                    "abstraction": raw,
+                }
+            )
+            self.assertEqual(norm["abstraction"], expected, raw)
+        res = vsm.rank(
+            {
+                "stakeholders": ["executive"],
+                "concerns": ["value-stream", "capabilities"],
+                "purpose": "inform",
+                "abstraction": "coherence",
+            }
+        )
+        self.assertTrue(res["standard_fit"])
+        self.assertTrue(res["ranked"][0].get("archi_id"))
 
 
 if __name__ == "__main__":

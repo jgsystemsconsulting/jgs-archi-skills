@@ -32,8 +32,10 @@ User-invoked entrypoint for agent-guided architecture work in Archi. You elicit 
 When the Archi Bridge MCP is connected, you may read:
 
 - `archimate://recipes/index`
+- `archimate://reference/archimate-metamodel.json`
 - `archimate://reference/archimate-view-patterns`
 - `archimate://reference/archimate-layers`
+- `archimate://reference/archimate-specializations`
 
 Do not invent other resource URIs.
 
@@ -97,7 +99,7 @@ Write a markdown View Plan with **exactly** these H2 headings (schema-checked):
 
 - **Intent Summary** — 3–6 sentences restating problem, scope, outcome in the user's words.
 - **Stakeholders and Concerns** — bullets pairing people/roles with concerns.
-- **Proposed Viewpoints** — each bullet: viewpoint name; purpose in plain language; stakeholders served; abstraction level as overview / detail / mixed. Prefer standard ArchiMate viewpoint names when they fit; if inventing an organisation-specific viewpoint, say so and keep it compliant (no illegal element mixes). Trace each choice to stakeholder + concern + purpose.
+- **Proposed Viewpoints** — each bullet: viewpoint name; purpose in plain language; stakeholders served; abstraction level as overview / coherence / detail. Prefer standard ArchiMate viewpoint names when they fit; if inventing an organisation-specific viewpoint, say so and keep it compliant (no illegal element mixes). Trace each choice to stakeholder + concern + purpose.
 - **Layers Involved** — plain language first (e.g. "business processes and the applications that support them"); optional ArchiMate layer name in parentheses.
 - **Modelling Sequence** — numbered steps a modeller would follow; name future specialist responsibilities in plain words (motivation, business, application, …) without requiring the user to invoke them.
 - **Dependencies** — what must be true before later steps (data, decisions, existing model content).
@@ -206,7 +208,7 @@ Parallelism: independent layer specialists may run in parallel when the modellin
 
 ### Shared contract
 
-Every mutating specialist must follow `docs/CREATE_PATH.md` including the OBJ-4 coherence section (reuse registry, naming policy, no silent ambiguous merge), the OBJ-5 compliance section (explain-and-propose; never silent-apply), and the OBJ-6 rationale / NL-change / completion-summary section. House style: `docs/MODELLING_CONVENTIONS.md` with offline assists `helpers/docs_coverage.py`, `helpers/naming_convention.py` (including aspect-hints), `helpers/folder_convention.py`. Other offline assists: `helpers/reuse_inspect.py`, `helpers/compliance_validate.py`, `helpers/rationale_schema.py`, `helpers/nl_change_impact.py`, `helpers/completion_summary_schema.py`. Inventory tools only. No ArchiMate table dumps (NG-4). User remains governor (NG-3).
+Every mutating specialist must follow `docs/CREATE_PATH.md` including multi-model scoping (`get-models` at run start; pass `modelId` when 2+ models are open), `dryRun: true` preview before large/destructive batches or authorized refactoring (`change-element-type`, `change-relationship-type`, `merge-elements`), direct `documentation` on `create-relationship` with type-conditional semantic attributes (`accessType`, `influenceStrength`, `associationDirected`), `IProfile` specializations (`archimate://reference/archimate-specializations`), the OBJ-4 coherence section (reuse registry, naming policy, no silent ambiguous merge), the OBJ-5 compliance section (live `validate-model` + `archimate://reference/archimate-metamodel.json`; explain-and-propose; never silent-apply), and the OBJ-6 rationale / NL-change / completion-summary section. House style: `docs/MODELLING_CONVENTIONS.md` with offline assists `helpers/docs_coverage.py`, `helpers/naming_convention.py` (including aspect-hints), `helpers/folder_convention.py`. Other offline assists: `helpers/reuse_inspect.py`, `helpers/compliance_validate.py`, `helpers/rationale_schema.py`, `helpers/nl_change_impact.py`, `helpers/completion_summary_schema.py`. Inventory tools only. No ArchiMate table dumps (NG-4). User remains governor (NG-3).
 
 ### Compliance findings (OBJ-5)
 

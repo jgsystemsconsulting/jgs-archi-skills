@@ -54,10 +54,11 @@ If confirmation is missing or aborted: **stop**. Produce a hand-back note; do no
 
 A modelling run can compact or stop mid-way. Conversation memory is not the ledger.
 
-1. Re-query IDs at the start of every specialist (`search-elements`, `get-view-contents`). Do not reuse IDs remembered from an earlier turn.
-2. Unnamed view objects (notes, images, junctions, groups) have no name to match. Identify them by content and geometry from a fresh `get-view-contents`. Never assume "note 2 of 3" from an earlier `bulk-mutate` batch.
-3. Keep element names stable and domain-derived so `get-or-create-element` / search-before-create stay idempotent.
-4. Optional: write a short run marker with `update-model` (confirmation status, viewpoints in scope, last specialist completed) so the next run diffs against the model.
+1. Check open models with `get-models` when starting or if multiple models may be open; pass `modelId` on model-acting calls whenever 2 or more models are open (without `modelId`, mutations fail with `MODEL_AMBIGUOUS`).
+2. Re-query IDs at the start of every specialist (`search-elements`, `get-view-contents`). Do not reuse IDs remembered from an earlier turn.
+3. Unnamed view objects (notes, images, junctions, groups) have no name to match. Identify them by content and geometry from a fresh `get-view-contents`. Never assume "note 2 of 3" from an earlier `bulk-mutate` batch.
+4. Keep element names stable and domain-derived so `get-or-create-element` / search-before-create stay idempotent.
+5. Optional: write a short run marker with `update-model` (confirmation status, viewpoints in scope, last specialist completed) so the next run diffs against the model.
 
 ## Orchestrator-dispatched only (SPEC-D-13 / SPEC-02)
 
@@ -154,20 +155,31 @@ Maintain a **run-scoped** map for the modelling session (orchestrator hand-off f
 1. `search-elements` (and/or `find-concept-usage`) for the candidate.
 2. Optionally run `reuse_inspect` on the search snapshot for a structured decision record.
 3. On `reuse`: `add-to-view` / relate existing ID; do not `create-element`.
-4. On `create`: `get-or-create-element` or `create-element` with normalized name; register ID.
+4. On `create`: `get-or-create-element` or `create-element` with normalized name (and optional `specialization` profile name); register ID. For large or risky batches, preview first with `dryRun: true` on mutation tools that support it.
 5. Place new elements with `create-folder` / `move-to-folder` when the target
    layer folder is missing or the element landed in the default bucket. Always
    propose the JGS default tree from `docs/MODELLING_CONVENTIONS.md`.
 6. On `ambiguous`: stop mutating that concept; hand back open question.
 7. Record reused vs created IDs in the specialist hand-back payload.
-8. Relationship documentation: `create-relationship` takes no documentation
-   parameter. Set it immediately after create with `update-relationship`
-   (id, documentation); a relationship without documentation is a run defect.
+8. Relationship documentation and semantic attributes: pass `documentation`
+   directly on `create-relationship` (retaining `update-relationship` for
+   post-create edits) alongside optional `specialization` and `dryRun`. Set
+   type-conditional semantic attributes when applicable: `accessType` on Access
+   (`"access"`, `"read"`, `"write"`, `"readwrite"`), `influenceStrength` on
+   Influence (string, max 255 chars), and `associationDirected` on Association
+   (boolean, default `false`); sending a semantic attribute for a mismatched
+   relationship type is rejected. A relationship without documentation is a run
+   defect.
 9. Before hand-back, verify post-conditions against the model, not memory:
    every planned element and relationship exists (exactly once), and every
    element and relationship carries a documentation field. Re-read via
-   `search-elements` / `get-relationships`; never trust in-run bookkeeping
-   alone.
+   `search-elements` / `get-relationships` / `search-relationships` (`fields: "full"`);
+   never trust in-run bookkeeping alone.
+
+### Specializations and refactoring (IProfile & structural changes)
+
+- **Specializations (`IProfile`):** Read `archimate://reference/archimate-specializations` and inspect existing profiles with `list-specializations` / `get-specialization-usage` before introducing domain stereotypes. Manage profiles with `create-specialization`, `update-specialization`, `delete-specialization`, or pass inline `specialization` on `create-element`, `create-relationship`, `update-element`, or `update-relationship`.
+- **Refactoring tools (`change-element-type`, `change-relationship-type`, `merge-elements`):** Reserved for user-authorized remediation (`archi-model-qa`, `archi-traceability`, or orchestrator-directed cleanup). Always run with `dryRun: true` first to inspect impact (`idMap`, `relationshipIdMap`, parallel/double-placement warnings, dropped specializations/semantic attributes), then apply only after confirmation (NG-3). Note that `change-element-type` refuses Junctions and resets specializations, and `change-element-type` / `change-relationship-type` cannot run inside a `begin-batch`/`end-batch` block.
 
 ## Compliance (COMP-01, COMP-02, OBJ-5 / COMP-03+)
 
@@ -175,17 +187,17 @@ Binding for ArchiMate legality and consistency. Violations are **explained** wit
 
 ### Live path (preferred when Bridge is up)
 
-1. Confirm element types against MCP `archimate://reference/archimate-layers`.
-2. Confirm relationship types and source/target legality against MCP `archimate://reference/archimate-relationships`.
-3. Read relevant recipes/view-patterns before non-trivial structure (see Recipe section below).
+1. Confirm element types, relationship legality, semantic attributes, and standard viewpoints against MCP `archimate://reference/archimate-metamodel.json` (plus `archimate://reference/archimate-layers` and `archimate://reference/archimate-relationships`).
+2. Read relevant recipes/view-patterns before non-trivial structure (see Recipe section below).
+3. Run live `validate-model` (checks: `relationshipLegality`, `viewpointConformance`, `visualNesting`, `semanticAttributes`, `orphanElements`; optional `viewId` and `viewpoint` filters) after structural writes to verify model and view conformance.
 4. On violation: stop the illegal create; report problem + alternative; wait for user/orchestrator choice.
 
 ### Known rejections and legal forms (targeted)
 
 - Node → ApplicationComponent is never Assignment (rejected). Legal form: `create-relationship` **Realization** from the Node to the ApplicationComponent, and nest the application element on the node in the view (`add-to-view` with the node as parent).
-- No Flow and no Association between sibling sequenced elements (Capabilities and similar stage-ordered sets): the language rejects them. Sequence is placement, not edges: `add-to-view` order reads left-to-right; `archi-layout` preserves it; record reading order in an annotation note (annotations last per CP-G5).
-- Genuine cross-element dependencies that seem to need those edges are `needs-user` open questions resolved against `archimate://reference/archimate-relationships`; never silent-apply (COMP-02 / NG-3).
-- Scope note: `archimate://reference/archimate-relationships` remains source of truth; this list is targeted known-failure guidance, not a metamodel catalog (NG-4: no table dumps).
+- Capability and ValueStream sequence vs legal edges: in ArchiMate 3.2, `FlowRelationship`, `AssociationRelationship`, `TriggeringRelationship`, and `ServingRelationship` ARE legal between `Capability` and `ValueStream` pairs (including Capability-to-Capability, ValueStream-to-ValueStream, and Capability-to-ValueStream cross-mappings). Distinguish language legality from layout style: un-edged left-to-right placement (`add-to-view` order preserved by `archi-layout`, with reading order in an annotation note last per CP-G5) is JGS's optional overview-map convention when stage sequence suffices, whereas genuine flows, triggers, or dependencies use legal edges.
+- Unexpected edge rejections or cross-element ambiguities are `needs-user` or compliance questions resolved against `archimate://reference/archimate-metamodel.json` and `validate-model`; never silent-apply (COMP-02 / NG-3).
+- Scope note: `archimate://reference/archimate-metamodel.json` and `archimate://reference/archimate-relationships` remain source of truth; this list is targeted guidance, not a metamodel catalog (NG-4: no table dumps).
 
 ### Offline depth (OBJ-5)
 
@@ -206,10 +218,10 @@ python helpers/compliance_validate.py slice.json [--allowlist path] [--json]
 
 | Situation | Action |
 |-----------|--------|
-| Live modelling create | MCP reference resources first; optional offline validate on a captured slice after batch |
-| CI / offline evidence | `compliance_validate` on fixture slices |
+| Live modelling create | MCP reference resources (`archimate-metamodel.json`) + `validate-model`; optional offline `compliance_validate` on a captured slice |
+| CI / offline evidence | `compliance_validate` on minimal fixture slices (`helpers/fixtures/compliance_allowlist.json` is an offline test fixture, not the full ArchiMate 3.2 spec) |
 | Quick self-check boolean | `compliance_checklist` if you already have pass/fail map |
-| model-qa pass | Prefer `compliance_validate` findings table; coherence helpers for duplicates/naming |
+| model-qa pass | Live `validate-model` (all 5 checks) plus offline `compliance_validate` and coherence/house-style helpers |
 
 ### Findings hand-back
 
@@ -268,9 +280,11 @@ Before non-trivial views, **read** (do not copy tables into the skill or chat du
 
 - `archimate://recipes/index`
 - Relevant recipe URIs (e.g. `archimate://recipes/motivation`, `archimate://recipes/behaviour-process-flow`, `archimate://recipes/application-integration`, `archimate://recipes/technology-deployment`, `archimate://recipes/roadmap-migration`)
+- `archimate://reference/archimate-metamodel.json`
 - `archimate://reference/archimate-view-patterns`
 - `archimate://reference/archimate-layers`
 - `archimate://reference/archimate-relationships` as needed
+- `archimate://reference/archimate-specializations` as needed
 
 Never paste ArchiMate metamodel catalogs into skill markdown. Inventory allowlist: `docs/mcp/archi-bridge-inventory.json`.
 
@@ -278,7 +292,7 @@ Never paste ArchiMate metamodel catalogs into skill markdown. Inventory allowlis
 
 Use only tool names listed in the inventory. Common modelling set:
 
-`search-elements`, `get-or-create-element`, `create-element`, `create-relationship`, `create-view`, `add-to-view`, `get-view-contents`, `get-element`, `get-relationships`, `find-concept-usage`, `update-element`, `update-view`, `get-folders`, `get-folder-tree`, `create-folder`, `move-to-folder`
+`get-models`, `get-model-info`, `search-elements`, `search-relationships`, `get-or-create-element`, `create-element`, `create-relationship`, `update-relationship`, `create-view`, `add-to-view`, `get-view-contents`, `get-element`, `get-relationships`, `find-concept-usage`, `update-element`, `update-view`, `get-folders`, `get-folder-tree`, `create-folder`, `move-to-folder`, `validate-model`, `list-specializations`, `create-specialization`, `update-specialization`, `delete-specialization`, `get-specialization-usage`, `change-element-type`, `change-relationship-type`, `merge-elements` (pass `dryRun: true` to preview large or risky mutations on supporting tools).
 
 Layout set (layout specialist): `auto-layout-and-route`, `layout-flat-view`, `assess-layout`, `apply-positions`, `export-view`, `update-view-object`, `add-note-to-view`, `get-view-contents`, and related inventory layout tools.
 

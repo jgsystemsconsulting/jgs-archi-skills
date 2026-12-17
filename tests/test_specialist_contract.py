@@ -14,7 +14,7 @@ ELICIT = ROOT / "skills" / "archi-elicit" / "SKILL.md"
 VSEL = ROOT / "skills" / "archi-viewpoint-select" / "SKILL.md"
 # Digest over the canonical LF bytes as stored in git; Windows checkouts use
 # CRLF in the working tree, so line endings are normalized before hashing.
-FROZEN = "3fa7f235d168d6037b1448f9ce440e7c67a37ca120f17ab95b934b2593e56534"
+FROZEN = "044acc0ddac358a888d58a57eeb45919675a23cf99ab2ef0bbd8edca00bad516"
 
 MUTATING = [
     "archi-motivation",
@@ -177,6 +177,35 @@ class SpecialistContractTests(unittest.TestCase):
         self.assertIn("aspect-hints", text)
         self.assertIn("folder_convention.py", text)
         self.assertIn("get-folders", text)
+
+    def test_o2_archimate32_bridge_v110_markers(self) -> None:
+        create_text = CREATE.read_text(encoding="utf-8")
+        self.assertIn("validate-model", create_text)
+        self.assertIn("archimate://reference/archimate-metamodel.json", create_text)
+        self.assertIn("archimate://reference/archimate-specializations", create_text)
+        self.assertIn("get-models", create_text)
+        self.assertIn("dryRun", create_text)
+        self.assertIn("accessType", create_text)
+        self.assertIn("influenceStrength", create_text)
+        self.assertIn("associationDirected", create_text)
+        self.assertNotIn("takes no documentation parameter", create_text)
+
+        qa_text = (ROOT / "skills" / "archi-model-qa" / "SKILL.md").read_text(encoding="utf-8")
+        for check in (
+            "relationshipLegality",
+            "viewpointConformance",
+            "visualNesting",
+            "semanticAttributes",
+            "orphanElements",
+        ):
+            self.assertIn(check, qa_text)
+
+        orch_text = (ROOT / "skills" / "archi-orchestrator" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("overview / coherence / detail", orch_text)
+
+        cap_text = (ROOT / "skills" / "archi-capability-strategy" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("ValueStream", cap_text)
+        self.assertIn("FlowRelationship", cap_text)
 
 
 if __name__ == "__main__":

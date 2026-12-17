@@ -48,8 +48,8 @@ Record structured rationale for significant views into model documentation field
 
 ## MCP tools
 
-Read: `get-view-contents`, `get-element`, `get-views`  
-Write docs: `update-element`, `update-view`, `update-model` as appropriate for documentation fields  
+Read: `get-models`, `get-view-contents`, `get-element`, `get-relationships`, `search-relationships`, `get-views`  
+Write docs: `update-element`, `update-relationship`, `update-view`, `update-model` as appropriate for documentation fields (preview large doc updates with `dryRun: true` when helpful; pass `modelId` when 2+ models are open)  
 Never delete shared structure to refresh text
 
 ## Offline helpers (OBJ-6)
@@ -86,7 +86,7 @@ Per significant view, draft rationale markdown covering schema sections from Vie
 Run `rationale_schema` helper (file or `--bundle`); fix until exit 0. Record schema validation status for hand-back.
 
 ### Step 3 — Record in model
-Write validated text into the view/element documentation fields via MCP update tools. Do not delete shared structure.
+Check `get-models` first and pass `modelId` when 2 or more models are open. Read existing relationship documentation with `get-relationships` or `search-relationships` (`fields: "full"`). Write validated text into the view, element, and relationship documentation fields via `update-view`, `update-element`, `update-relationship`, and `update-model` (preview large batches with `dryRun: true` if helpful). Do not delete shared structure.
 
 ### Step 4 — NL changes (RATE-02)
 If user requested changes:

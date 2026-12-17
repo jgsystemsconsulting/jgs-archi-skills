@@ -39,7 +39,7 @@ MCP resources are the sole ArchiMate reference.
 
 - Archi with the JGS Archi Bridge plugin
 - MCP endpoint (default): see [docs/MCP.md](docs/MCP.md)
-  (`http://127.0.0.1:18090/mcp`, 69 tools, 14 resources). ZCode attach:
+  (`http://127.0.0.1:18090/mcp`, 74 tools, 15 resources). ZCode attach:
   [Attach from ZCode](docs/MCP.md#attach-from-zcode)
 - Python 3.10+ (standard library only; no pip packages required)
 

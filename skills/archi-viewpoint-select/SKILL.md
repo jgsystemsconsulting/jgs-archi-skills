@@ -34,7 +34,7 @@ From the orchestrator hand-off:
 
 | Field | Source |
 |-------|--------|
-| Intent axes | Problem, stakeholders, concerns, scope, purpose (design/decide/inform), abstraction (overview/detail/mixed) |
+| Intent axes | Problem, stakeholders, concerns, scope, purpose (design/decide/inform), abstraction (overview/coherence/detail) |
 | Draft viewpoints | Optional bullets from a preliminary View Plan |
 | Model context | Optional existing view names (inspect-only; no creates) |
 
@@ -59,7 +59,7 @@ Build a structured intent object:
   "stakeholders": ["role-or-name", "..."],
   "concerns": ["concern-tag", "..."],
   "purpose": "design|decide|inform",
-  "abstraction": "overview|detail|mixed"
+  "abstraction": "overview|coherence|detail"
 }
 ```
 
@@ -75,7 +75,7 @@ python helpers/viewpoint_selection_matrix.py path/to/intent.json --top 8
 
 Interpret:
 
-- `ranked[]` — candidate `key` / `label` / `score` / `matched`
+- `ranked[]` — candidate `key` / `archi_id` / `label` / `score` / `matched`
 - `standard_fit` — true when top score ≥ threshold (default 3)
 - Prefer labels that also appear in MCP recipes/view-patterns when online
 
@@ -89,7 +89,7 @@ Select enough viewpoints to cover the stakeholder×concern set (typically 2–6)
 | Stakeholder | Who this view serves |
 | Concern | What worry/success criterion it addresses |
 | Purpose | design / decide / inform (plain words OK) |
-| Abstraction | overview / detail / mixed |
+| Abstraction | overview / coherence / detail |
 | Standard? | `yes` if standard ArchiMate/recipe viewpoint; `no` if org-specific |
 | Justification | One or two sentences tying axes → choice; cite matrix matches or MCP recipe when used |
 
