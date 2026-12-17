@@ -8,6 +8,15 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
 
 ## [Unreleased]
 
+- O5 live E2E verification: upgraded `tests/live_mcp_smoke.py` to exercise all
+  12 specialist roles across all 6 ArchiMate 3.2 layers against the live JGS
+  Archi Bridge (74 tools, 15 resources, explicit `modelId` scoping via
+  `get-models`, `visualNesting`, two-band `Grouping` roadmap, `validate-model`
+  0-error gate, `dryRun`, `change-element-type`, `merge-elements`,
+  `add-note-to-view`, `update-view`, PNG export, and all 7 offline helper
+  gates), added offline unit tests in `tests/test_live_mcp_smoke.py`, and
+  recorded the 2026-12-17 live run in `docs/live-mcp-smoke.md`.
+
 - O3 lifecycle orchestration: multi-plateau Baseline-to-Target-to-Gap-to-Migration
   orchestration across `archi-orchestrator`, `archi-implementation-migration`
   (`archimate://recipes/roadmap-migration` two-band `Grouping` choreography,

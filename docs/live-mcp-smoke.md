@@ -6,8 +6,13 @@
 ## What this is
 
 A live end-to-end smoke of the skill-suite contract against a running JGS
-Archi Bridge. It mirrors the orchestrator flow: inspect model, reuse gate,
-create, relate, view, rationale, layout, validate, export. The smoke is
+Archi Bridge (v1.10.0 contract: 74 tools, 15 resources, ArchiMate 3.2
+metamodel). It exercises all 12 specialist roles across all 6 ArchiMate domain
+layers: elicitation and viewpoint selection, motivation, capability/strategy,
+business, application, technology/physical with visual nesting,
+implementation/migration two-band Grouping roadmap, cross-layer traceability,
+model QA (`validate-model`, `dryRun`, `change-element-type`, `merge-elements`),
+layout and note placement, documentation helpers, and PNG export. The smoke is
 opt-in and manual; `python -m unittest discover` never runs it. Exit 0 means
 every step passed. This runbook is the only public artifact of a run.
 
@@ -20,10 +25,17 @@ every step passed. This runbook is the only public artifact of a run.
 
 ## Scratch model
 
-Create a model named exactly `JGS Skills Live Smoke` and save it to disk.
-The script guards on this name (`EXPECTED_MODEL`) and refuses to run against
-any other active model, so a wrong name or the wrong active window fails fast
-instead of writing into a foreign model.
+Create a model named exactly `JGS Skills Live Smoke` and save it to disk
+(or open the scratch seed `live-smoke-out/JGS-Skills-Live-Smoke.archimate` via
+`File -> Open Model...`). The script calls `get-models` to resolve the exact
+`modelId` for `JGS Skills Live Smoke`, passes `modelId` on every addressable
+tool call, and refuses to run if that model is not open, so a wrong name or
+missing scratch model fails fast without mutating any co-open model.
+
+Note on `export-view`: the `export-view` tool schema does not accept a
+`modelId` parameter and exports by `viewId` from the active/bound model.
+Ensure `JGS Skills Live Smoke` is opened via `File -> Open Model...` before
+running when multiple models are open in Archi.
 
 ## The Ctrl+N footgun (MODEL_OPENED)
 
@@ -54,8 +66,29 @@ python tests/live_mcp_smoke.py
 ```
 
 Optional: `--evidence-dir DIR` overrides the default evidence directory
-`live-smoke-out/`. Outputs are `transcript.json` and a view PNG in the
+`live-smoke-out/`. Outputs include `intent.json`, `view-plan.md`,
+`viewpoint-trace.md`, `live-slice.json`, `inventory.json`, `rationale.md`,
+`completion-summary.md`, `transcript.json`, and two exported view PNGs in the
 evidence directory. The default directory is gitignored.
+
+## Recorded live run summary (2026-12-17)
+
+- **Endpoint & contract:** `JGS Archi Bridge 1.0.0`, `74` tools, `15`
+  resources, `archimate://reference/archimate-metamodel.json` with
+  `archimateStandard == "3.2"`.
+- **Model scoping:** Resolved `JGS Skills Live Smoke` (`modelId` passed on all
+  addressable calls); three co-open `jgs-archi-skills-we` models remained
+  untouched (`dirty: false`).
+- **Views & layout:** Exported `Live Smoke - Cross-Layer Architecture`
+  (`25801` bytes, `19` elements, `19` connections, `0` overlaps, `0` edge
+  crossings, `visualNesting` verified) and `Live Smoke - Migration Roadmap`
+  (`10138` bytes, two-band `Grouping` layout, `8` elements, `6` connections,
+  `0` overlaps, `0` edge crossings).
+- **QA & helpers:** `validate-model` returned `0` errors across all 5 checks;
+  `dryRun`, `change-element-type`, `merge-elements`, and all 7 offline helpers
+  (`viewpoint_selection_matrix.py`, `view_plan_schema.py`,
+  `viewpoint_trace_schema.py`, `compliance_validate.py`, `docs_coverage.py`,
+  `rationale_schema.py`, `completion_summary_schema.py`) passed with exit `0`.
 
 ## If it fails
 
