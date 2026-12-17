@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Moorfield Range walk: general EA method transferred to UAS range</title>
+<meta name="description" content="Author-run SOAM Moorfield Range walk (Hawker Range Systems Ltd): five Archi views showing general EA framing and the SysML boundary.">
+<link rel="canonical" href="https://jgsystemsconsulting.github.io/jgs-archi-skills/moorfield.html">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jgsystemsconsulting.github.io/jgs-archi-skills/moorfield.html">
+<meta property="og:title" content="Moorfield Range walk">
+<meta property="og:description" content="Author-run SOAM Moorfield Range walk: five Archi views for Hawker Range Systems Ltd. SysML airframe and payload design stays off this ArchiMate canvas.">
+<meta property="og:image" content="https://jgsystemsconsulting.github.io/jgs-archi-skills/images/og/og-skills-1200.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moorfield Range walk">
+<meta name="twitter:description" content="Author-run SOAM Moorfield Range walk: five Archi views for Hawker Range Systems Ltd.">
+<meta name="twitter:image" content="https://jgsystemsconsulting.github.io/jgs-archi-skills/images/og/og-skills-1200.jpg">
+</head>
+<body>
+
+<header class="masthead"><div class="wrap">
+  <span>CLASSIFICATION: <b>PUBLIC</b></span>
+  <span>LICENCE: <b>MIT</b></span>
+  <span>DOC-ID: <b>JGS-ARCHI-SKILLS</b></span>
+  <span>REV <b>1.0.2</b></span>
+</div></header>
+
+<nav class="site" aria-label="Site"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="JG Systems Consulting home"><img src="images/jgs-emblem.png" alt="" width="28" height="28"><svg class="brand-trace" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="ring" cx="50" cy="50" r="34.38" fill="none" stroke="#f4f2ec" stroke-width="1.56"/><circle class="d d1" cx="50" cy="15.63" r="1.95"/><circle class="d d2" cx="74.22" cy="25.78" r="1.95"/><circle class="d d3" cx="84.38" cy="50" r="1.95"/><circle class="d d4" cx="74.22" cy="74.22" r="1.95"/><circle class="d d5" cx="50" cy="84.38" r="1.95"/><circle class="d d6" cx="25.78" cy="74.22" r="1.95"/><circle class="d d7" cx="15.63" cy="50" r="1.95"/><circle class="d d8" cx="25.78" cy="25.78" r="1.95"/><line class="t t1" x1="50" y1="15.63" x2="50" y2="21.88"/><line class="t t2" x1="84.38" y1="50" x2="78.13" y2="50"/><line class="t t3" x1="50" y1="84.38" x2="50" y2="78.13"/><line class="t t4" x1="15.63" y1="50" x2="21.88" y2="50"/></svg></a>
+  <a href="index.html">Hub</a>
+  <a href="guide.html">Guide</a>
+  <a href="hatherley.html">Mill walk</a>
+  <a href="why-soam.html">Why adopt</a>
+  <a href="https://jgsystemsconsulting.github.io/jgs-archi-skills-we/">Worked examples</a>
+  <a href="https://jgsystemsconsulting.github.io/jgs-archi-mcp/">Bridge</a>
+  <a href="https://github.com/jgsystemsconsulting/jgs-archi-skills">Repository</a>
+</div></nav>
+
+<main>
+<div class="hero"><div class="wrap">
+  <h1>Moorfield Range walk</h1>
+  <p>The same SOAM method transfers directly from general enterprise architecture in manufacturing and services to aerospace and defence: Hawker Range Systems Ltd runs a training UAS range.</p>
+  <p class="sub">SysML airframe and payload design stays off this ArchiMate canvas. Author-run frozen brief, not a client engagement; nothing is written until you approve the View Plan.</p>
+</div></div>
+
+<section id="boundary"><div class="wrap">
+  <div class="shead"><span class="label">§01 · Boundary</span><h2>Enterprise scope vs SysML scope</h2></div>
+  <p class="lead">The brief sets one hard boundary before any specialist writes: RangePlan, AirStack, and GroundOS stay separate, launch equipment sits on the range-floor node, and the air vehicle itself is not modelled as an ArchiMate product structure.</p>
+</div></section>
+
+<section id="views"><div class="wrap">
+  <div class="shead"><span class="label">§02 · Views</span><h2>Five views, one freeze</h2></div>
+  <p class="lead">Five sequenced jobs driven by the 14-skill pack over JGS Archi Bridge v1.1.0 (74 tools, 15 resources, ArchiMate 3.2). PNG exports are talk assets; Archi is the readable copy.</p>
+  <figure style="margin-top:1.5rem">
+    <img src="images/moorfield/motivation-overview.png" alt="Moorfield Motivation Overview: drivers, goals, and the constraint keeping RangePlan separate from AirStack" width="1600">
+    <figcaption>Motivation Overview. Constraint: RangePlan must not swallow AirStack or GroundOS.</figcaption>
+  </figure>
+  <figure style="margin-top:1.5rem">
+    <img src="images/moorfield/capability-map.png" alt="Moorfield Capability Map: range scheduling, launch, telemetry, and debrief" width="1600">
+    <figcaption>Capability Map. Range scheduling, launch control, telemetry capture, and debrief.</figcaption>
+  </figure>
+  <figure style="margin-top:1.5rem">
+    <img src="images/moorfield/range-operations.png" alt="Moorfield Range Operations chain without application elements" width="1600">
+    <figcaption>Range Operations. Operations chain without application elements. SysML airframe and payload design stays off this ArchiMate canvas.</figcaption>
+  </figure>
+  <figure style="margin-top:1.5rem">
+    <img src="images/moorfield/application-support.png" alt="Moorfield Application Support: RangePlan, AirStack, and GroundOS remain separate" width="1600">
+    <figcaption>Application Support. RangePlan, AirStack, and GroundOS remain separate.</figcaption>
+  </figure>
+  <figure style="margin-top:1.5rem">
+    <img src="images/moorfield/technology-and-physical.png" alt="Moorfield Technology and Physical: launch equipment assigned to the range-floor node" width="1600">
+    <figcaption>Technology and Physical. Launch equipment assigned to the range-floor node.</figcaption>
+  </figure>
+</div></section>
+
+<section id="open"><div class="wrap">
+  <div class="shead"><span class="label">§03 · Open</span><h2>Open the model in Archi</h2></div>
+  <p class="lead">The working model (<code>models/moorfield-range.archimate</code>) and the five paste fences (<code>prompts/moorfield/</code>) live in <a href="https://github.com/jgsystemsconsulting/jgs-archi-skills-we">jgs-archi-skills-we</a> (<a href="https://jgsystemsconsulting.github.io/jgs-archi-skills-we/">worked-examples site</a>). Install Archi 5.7+, open the range model, or pair with <a href="https://jgsystemsconsulting.github.io/jgs-archi-mcp/">JGS Archi Bridge v1.1.0</a> (<a href="https://github.com/jgsystemsconsulting/jgs-archi-mcp">GitHub</a>) to replay from job 01.</p>
+  <p class="lead" style="margin-top:1rem">Skill pack: this repository. Bridge: <a href="https://github.com/jgsystemsconsulting/jgs-archi-mcp">jgs-archi-mcp</a>. Worked models: <a href="https://github.com/jgsystemsconsulting/jgs-archi-skills-we">jgs-archi-skills-we</a>. Mill walk: <a href="hatherley.html">hatherley.html</a>. Licence enquiry: <a href="https://labs.jgsystemsconsulting.com/licensing.html">labs.jgsystemsconsulting.com/licensing.html</a>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="tblock">
+    <div><span class="label">Product</span><b>jgs-archi-skills</b></div>
+    <div><span class="label">Rev</span><b>1.0.2</b></div>
+    <div><span class="label">Licence</span><b>MIT</b></div>
+    <div><span class="label">Repository</span><b><a href="https://github.com/jgsystemsconsulting/jgs-archi-skills">github.com/jgsystemsconsulting</a></b></div>
+    <div><span class="label">Bridge</span><b><a href="https://jgsystemsconsulting.github.io/jgs-archi-mcp/">jgs-archi-mcp</a></b></div>
+    <div><span class="label">Examples</span><b><a href="https://jgsystemsconsulting.github.io/jgs-archi-skills-we/">jgs-archi-skills-we</a></b></div>
+    <div><span class="label">Canvas</span><b>Archi</b></div>
+    <div><span class="label">Owner</span><b>JG Systems Consulting Ltd</b></div>
+  </div>
+  <p class="foot-note">&copy; 2026 JG Systems Consulting Ltd. MIT Licence. See LICENSE. To request a commercial or academic licence for JGSC Labs products, or if you are unsure which licence you need, use <a href="https://labs.jgsystemsconsulting.com/licensing.html">labs.jgsystemsconsulting.com/licensing.html</a>. ArchiMate is a trademark of The Open Group.</p>
+</div></footer>
+
+</body>
+</html>

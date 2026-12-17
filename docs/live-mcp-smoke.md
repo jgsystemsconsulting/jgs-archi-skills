@@ -6,8 +6,8 @@
 ## What this is
 
 A live end-to-end smoke of the skill-suite contract against a running JGS
-Archi Bridge (v1.10.0 contract: 74 tools, 15 resources, ArchiMate 3.2
-metamodel). It exercises all 12 specialist roles across all 6 ArchiMate domain
+Archi Bridge (v1.1.0 release, bundle `net.vheerden.archi.mcp_1.10.0`: 74 tools,
+15 resources, ArchiMate 3.2 metamodel). It exercises all 12 specialist roles across all 6 ArchiMate domain
 layers: elicitation and viewpoint selection, motivation, capability/strategy,
 business, application, technology/physical with visual nesting,
 implementation/migration two-band Grouping roadmap, cross-layer traceability,
@@ -73,7 +73,7 @@ evidence directory. The default directory is gitignored.
 
 ## Recorded live run summary (2026-12-17)
 
-- **Endpoint & contract:** `JGS Archi Bridge 1.0.0`, `74` tools, `15`
+- **Endpoint & contract:** `JGS Archi Bridge v1.1.0`, `74` tools, `15`
   resources, `archimate://reference/archimate-metamodel.json` with
   `archimateStandard == "3.2"`.
 - **Model scoping:** Resolved `JGS Skills Live Smoke` (`modelId` passed on all
