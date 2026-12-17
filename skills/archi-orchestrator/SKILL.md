@@ -53,6 +53,9 @@ Collect plain-language answers for every field below. If the user already suppli
 | Target state | What should be true afterward? |
 | Expected outcome | What deliverable does the user want from this run (views, decisions, migration path, …)? |
 
+- **Multi-plateau lifecycle runs:** When intent spans Baseline, Transition, Target, Gap, and Migration deliverables, elicit plateau boundaries and keep Baseline and Target concepts, folders, and views distinct (never overwrite Baseline).
+- **Brownfield Change / Refactor runs:** When working on an existing model, read-only discovery (`get-models`, `search-elements`, `get-views`, `get-view-contents`) is allowed before the View Plan to build an inventory snapshot and run `python helpers/nl_change_impact.py` (producing `affected_views`, `affected_elements`, `regenerate_scope`, and `must_reuse_element_ids`) so impact and reuse constraints inform the View Plan.
+
 ## Step 1b: Classify the stop rule
 
 Remaining args is the raw invoke text after `/archi-orchestrator`. Prefixes match at the start of that string. Elicit still reads the same text for the seven fields.
@@ -101,9 +104,9 @@ Write a markdown View Plan with **exactly** these H2 headings (schema-checked):
 - **Stakeholders and Concerns** — bullets pairing people/roles with concerns.
 - **Proposed Viewpoints** — each bullet: viewpoint name; purpose in plain language; stakeholders served; abstraction level as overview / coherence / detail. Prefer standard ArchiMate viewpoint names when they fit; if inventing an organisation-specific viewpoint, say so and keep it compliant (no illegal element mixes). Trace each choice to stakeholder + concern + purpose.
 - **Layers Involved** — plain language first (e.g. "business processes and the applications that support them"); optional ArchiMate layer name in parentheses.
-- **Modelling Sequence** — numbered steps a modeller would follow; name future specialist responsibilities in plain words (motivation, business, application, …) without requiring the user to invoke them.
+- **Modelling Sequence** — numbered steps a modeller would follow; name future specialist responsibilities in plain words (motivation, business, application, …) without requiring the user to invoke them. For multi-plateau runs, separate Baseline and Target modelling before roadmap/migration; for brownfield refactors, sequence impact planning, `dryRun: true` preview, safe in-place refactoring, and post-refactor validation before layout and documentation.
 - **Dependencies** — what must be true before later steps (data, decisions, existing model content).
-- **Validation Points** — how we will know the model is good enough (questions answered, checks to run), including house-style checks (names, descriptions, folders) per docs/MODELLING_CONVENTIONS.md.
+- **Validation Points** — how we will know the model is good enough (questions answered, checks to run), including house-style checks (names, descriptions, folders) per docs/MODELLING_CONVENTIONS.md, live `validate-model` (including `visualNesting`), and direct versus derived edge duplication checks when cross-layer tracing runs.
 - **Done When:** stop rule token, pass checks, and MUST NOT. Approving the plan approves this section.
   - **Stop rule:** exactly named-deliverable or outcome-until on its own line. Next line: one sentence in the user's words so they can reject the classification.
   - **Pass checks:** observable on the model or the run, not "agent cannot think of more". Named-deliverable: the named views exist, MUST NOT holds. Outcome-until: the signed outcome is visible on those views.
@@ -206,6 +209,11 @@ Then run the close path that is already in scope (trace if two layers ran, QA, l
 
 Parallelism: independent layer specialists may run in parallel when the modelling sequence has no dependency; traceability waits on their IDs.
 
+### Lifecycle and brownfield orchestration modes
+
+- **Multi-plateau lifecycle (Baseline to Target to Gap to Migration):** Keep Baseline and Target concepts, folders, and views distinct without overwriting Baseline; dispatch relevant layer specialists first, then archi-implementation-migration (`archimate://recipes/roadmap-migration` with `Plateau`, `Gap`, `WorkPackage`, `Deliverable`, `ImplementationEvent`), archi-traceability (full 6-tier chain audit), archi-model-qa, archi-layout, and archi-documentation (recording plateau assumptions, gap closures, and baseline vs target deltas).
+- **Brownfield Change / Refactor (in-place):** Require discovery (`get-models`, `search-elements`, `get-views`, `get-view-contents`), deterministic `helpers/nl_change_impact.py` impact planning (`affected_views`, `affected_elements`, `must_reuse_element_ids`), explicit user confirmation, and `dryRun: true` preview before mutating. Execute `change-element-type` / `change-relationship-type` outside `begin-batch`/`end-batch`, run `merge-elements` on same-type elements outside batch or strictly last before `end-batch` (`BatchClosingCommand`), sync `reuse_registry` with `idMap`/`relationshipIdMap`, clean `doublePlacements` with `remove-from-view`, re-check dropped specializations/figures/semantic attributes, run post-refactor `validate-model`, and capture rationale deltas via archi-documentation.
+
 ### Shared contract
 
 Every mutating specialist must follow `docs/CREATE_PATH.md` including multi-model scoping (`get-models` at run start; pass `modelId` when 2+ models are open), `dryRun: true` preview before large/destructive batches or authorized refactoring (`change-element-type`, `change-relationship-type`, `merge-elements`), direct `documentation` on `create-relationship` with type-conditional semantic attributes (`accessType`, `influenceStrength`, `associationDirected`), `IProfile` specializations (`archimate://reference/archimate-specializations`), the OBJ-4 coherence section (reuse registry, naming policy, no silent ambiguous merge), the OBJ-5 compliance section (live `validate-model` + `archimate://reference/archimate-metamodel.json`; explain-and-propose; never silent-apply), and the OBJ-6 rationale / NL-change / completion-summary section. House style: `docs/MODELLING_CONVENTIONS.md` with offline assists `helpers/docs_coverage.py`, `helpers/naming_convention.py` (including aspect-hints), `helpers/folder_convention.py`. Other offline assists: `helpers/reuse_inspect.py`, `helpers/compliance_validate.py`, `helpers/rationale_schema.py`, `helpers/nl_change_impact.py`, `helpers/completion_summary_schema.py`. Inventory tools only. No ArchiMate table dumps (NG-4). User remains governor (NG-3).
@@ -223,7 +231,7 @@ After the model-qa specialist (or a specialist self-check), consume compliance f
 After modelling content is stable (typically after layout), dispatch the documentation specialist (archi-documentation) last:
 
 - Consume its **completion summary** (Views Touched, Decisions, Open Questions, Confirmation Status, Specialists Run, Deliberately Deferred, Improve Next) and schema validation status.
-- If the user requests natural-language changes: run the documentation NL path (impact plan via `nl_change_impact` → user confirm → regenerate with must-reuse IDs → rationale deltas). Do not invent new mutating tools; reuse layer/layout specialists for regenerate scope only.
+- If the user requests natural-language changes or brownfield refactoring: run the documentation NL path (impact plan via `nl_change_impact` covering `affected_views`, `affected_elements`, and `must_reuse_element_ids` → user confirm → `dryRun: true` preview for in-place refactors → regenerate or refactor with must-reuse IDs and post-refactor `validate-model` → rationale deltas). Do not invent new mutating tools; reuse layer/QA/traceability/layout specialists for confirmed scope only.
 - Optional hand-off fields: `completion_summary`, `rationale_validation`, `nl_change_impact`.
 
 ### Completion

@@ -80,25 +80,28 @@ OBJ-5 compliance: optional `helpers/compliance_validate.py` on a captured slice;
 Stop if writing to model without approval.
 
 ### Step 1 — Draft rationale
-Per significant view, draft rationale markdown covering schema sections from View Plan + specialist results. Prefer non-empty concrete sentences, not placeholders.
+Per significant view, draft rationale markdown covering schema sections (`Purpose`, `Stakeholders and Concerns`, `Viewpoint`, `Questions Answered`, `Assumptions`, `Decisions`, `Exclusions`, `Open Questions`) from View Plan + specialist results. Prefer non-empty concrete sentences, not placeholders.
+
+- For multi-plateau runs: record plateau boundary assumptions and Baseline preservation (distinct Baseline vs Target concepts, folders, and views, non-overwrite) under `Assumptions`, and record gap closures and Baseline versus Target deltas under `Decisions` (or an optional additive section after required headings).
+- For Brownfield Change / Refactor runs: record in-place refactor lineage (`change-element-type`, `change-relationship-type`, `merge-elements` `idMap`/`relationshipIdMap`, and preserved `must_reuse_element_ids`) under `Decisions` so view/element rationale captures why IDs or types changed.
 
 ### Step 2 — Validate rationale
 Run `rationale_schema` helper (file or `--bundle`); fix until exit 0. Record schema validation status for hand-back.
 
 ### Step 3 — Record in model
-Check `get-models` first and pass `modelId` when 2 or more models are open. Read existing relationship documentation with `get-relationships` or `search-relationships` (`fields: "full"`). Write validated text into the view, element, and relationship documentation fields via `update-view`, `update-element`, `update-relationship`, and `update-model` (preview large batches with `dryRun: true` if helpful). Do not delete shared structure.
+Check `get-models` first and pass `modelId` when 2 or more models are open. Read existing relationship documentation with `get-relationships` or `search-relationships` (`fields: "full"`). Write validated text into the view, element, and relationship documentation fields via `update-view`, `update-element`, `update-relationship`, and `update-model` (preview large batches with `dryRun: true` if helpful). Do not delete shared structure or overwrite Baseline documentation when recording Target or Migration deltas.
 
 ### Step 4 — NL changes (RATE-02)
-If user requested changes:
+If user requested changes or brownfield refactoring:
 
-1. Capture or assemble inventory JSON (`views`, `elements` with `shared` / `view_ids`).
-2. Run `helpers/nl_change_impact.py` on the change note + inventory.
-3. Present impact plan (affected views, must-reuse IDs, exclusions) to user/orchestrator; wait for confirmation (NG-3).
-4. Regenerate visuals via layout/layer specialists **only** for `regenerate_scope`; reuse every `must_reuse_element_ids` entry; never recreate shared concepts.
-5. Update rationale deltas for affected views; re-run rationale validation.
+1. Capture or assemble inventory JSON (`views`, `elements` with `type`, `shared`, and `view_ids`).
+2. Run `helpers/nl_change_impact.py` on the change note + inventory (inspecting `affected_views`, `affected_elements`, `regenerate_scope`, and `must_reuse_element_ids`).
+3. Present impact plan (affected views, affected elements, must-reuse IDs, exclusions) to user/orchestrator; wait for confirmation (NG-3), and require `dryRun: true` preview before any in-place refactor (`change-element-type`, `change-relationship-type`, `merge-elements`).
+4. Regenerate visuals or apply authorized refactors via layer/QA/traceability/layout specialists **only** for `regenerate_scope` and confirmed refactors; reuse every `must_reuse_element_ids` entry; sync `idMap`/`relationshipIdMap` lineage; verify with post-refactor `validate-model`; never recreate shared concepts.
+5. Update rationale deltas for affected views and elements (capturing plateau deltas and refactor lineage); re-run rationale validation.
 
 ### Step 5 — Completion summary (RATE-03)
-Emit run summary covering required blocks. Validate with `completion_summary_schema` when a file artifact exists.
+Emit run summary covering required blocks (`Views Touched`, `Decisions`, `Open Questions`, `Confirmation Status`, `Specialists Run`, `Deliberately Deferred`, `Improve Next`), explicitly summarizing multi-plateau assumptions/baseline preservation/gap closures or brownfield refactor lineage (`idMap`, `relationshipIdMap`, preserved reuse IDs) under `Decisions` and `Views Touched`. Validate with `completion_summary_schema` when a file artifact exists.
 Do not present the model as finished. Deferred and Next are required blocks; use `none` when there is nothing to list.
 
 ### Step 6 — Hand-back
@@ -118,7 +121,9 @@ Return Specialist Result including schema validation status, impact plan path/fi
 
 ### NL-change impact (if any)
 - Affected views: …
+- Affected elements: …
 - Must-reuse element IDs: …
+- Refactor lineage (`idMap` / `relationshipIdMap` / plateau deltas): …
 - User confirmation: pending | approved | aborted
 
 ### Completion summary

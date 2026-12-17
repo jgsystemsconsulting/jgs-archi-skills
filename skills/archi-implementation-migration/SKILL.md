@@ -64,9 +64,9 @@ Offline: state what you would read and continue with plain-language types consis
 
 Typical sequence (names must exist in `docs/mcp/archi-bridge-inventory.json`):
 
-1. Discover & scope: `get-models`, `search-elements`, `search-relationships`, `get-element`, `get-views`, `get-view-contents`, `find-concept-usage`, `get-relationships`, `list-specializations`, `get-specialization-usage`
-2. Reuse/create elements: `get-or-create-element`, `create-element`, `update-element`, `create-specialization`
-3. Structure & validate: `create-relationship`, `update-relationship`, `create-view`, `add-to-view`, `update-view`, `validate-model`
+1. Discover & scope: `get-models`, `search-elements`, `search-relationships`, `get-element`, `get-views`, `get-view-contents`, `find-concept-usage`, `get-relationships`, `get-folders`, `get-folder-tree`, `list-specializations`, `get-specialization-usage`
+2. Reuse/create elements: `get-or-create-element`, `create-element`, `update-element`, `create-folder`, `move-to-folder`, `create-specialization`
+3. Structure & validate: `create-relationship`, `update-relationship`, `create-view`, `add-to-view`, `add-group-to-view`, `arrange-groups`, `layout-within-group`, `detect-hub-elements`, `update-view`, `validate-model`
 4. Optional batch: `begin-batch` / `end-batch` / `bulk-mutate` when many safe creates are confirmed (preview large or risky batches with `dryRun: true` first)
 
 Never invent tool names.
@@ -81,31 +81,33 @@ If confirmation status is not approved: return status `blocked` and stop.
 
 1. Restate layer scope and target viewpoints (Project, Migration, Implementation and Migration).
 2. Check `get-models` when multiple models may be open; pass `modelId` on model-acting calls whenever 2 or more models are open.
-3. Read `archimate://reference/archimate-metamodel.json`, recipe/index resources, and `archimate://reference/archimate-specializations` (no table dumps).
-4. Search existing model for concepts named in the intent and hand-off, and inspect existing profiles with `list-specializations` / `get-specialization-usage`.
+3. Read `archimate://reference/archimate-metamodel.json`, `archimate://recipes/roadmap-migration` (and other recipe/index resources), and `archimate://reference/archimate-specializations` (no table dumps).
+4. Search existing model for concepts named in the intent and hand-off, inspect existing profiles with `list-specializations` / `get-specialization-usage`, and inspect `get-folder-tree` so Baseline, Transition, Target, and Migration artefacts stay in distinct subfolders without overwriting existing Baseline concepts or views.
 
 ### Step 2 — Element set
 
 For each concept in scope:
 
 1. `search-elements` (and `get-or-create-element` when appropriate).
-2. Reuse IDs when the same real-world concept already exists.
+2. Reuse IDs when the same real-world concept already exists; keep Baseline and Target concepts, folders, and views distinct (never overwrite Baseline elements to model Transition or Target states).
 3. Create only when missing; keep names consistent across views.
-4. Prefer types appropriate to the **implementation** layer per `archimate://reference/archimate-metamodel.json` (using inline `specialization` or `create-specialization` only when domain stereotypes are warranted).
-5. Set the first documentation line to `Evidence: stated | inferred | existing - <source>` (CP-G4). Do not write a bare Rationale for an inferred why.
+4. Model explicit multi-plateau progression when scoped: `Baseline`, `Transition`, and `Target` `Plateau`s, `Gap`s between adjacent plateaus, `WorkPackage`s that close each gap, `Deliverable`s, and `ImplementationEvent`s per `archimate://reference/archimate-metamodel.json` (using inline `specialization` or `create-specialization` only when domain stereotypes are warranted). Place plateau and migration artefacts in distinct subfolders (`create-folder` / `move-to-folder`) when needed.
+5. Set the first documentation line to `Evidence: stated | inferred | existing - <source>` (CP-G4), and record plateau boundary assumptions where relevant. Do not write a bare Rationale for an inferred why.
 6. Preview large or risky element batches with `dryRun: true` before committing.
 
 ### Step 3 — Relationships
 
 1. Connect elements with `create-relationship`, passing `documentation` directly on create (and optional `specialization` / `dryRun`; use `update-relationship` for later edits). Set `associationDirected` on directional Association when applicable and never send a mismatched semantic attribute.
-2. Before each edge, confirm source/target types against `archimate://reference/archimate-metamodel.json` or `archimate://reference/archimate-relationships` when unsure.
-3. On illegal combination: explain, propose compliant alternative, do **not** silent-apply.
+2. Following `archimate://recipes/roadmap-migration`, connect each `Gap` with `AssociationRelationship` to the two adjacent `Plateau`s it sits between, connect `WorkPackage` / `Deliverable` to the `Plateau` it brings about with `RealizationRelationship`, and express sub-work-packages, sub-deliverables, and `ImplementationEvent` groupings via structural containment (`CompositionRelationship` / `AggregationRelationship`) without cluttering the roadmap view with redundant nesting arrows.
+3. Before each edge, confirm source/target types against `archimate://reference/archimate-metamodel.json` or `archimate://reference/archimate-relationships` when unsure.
+4. On illegal combination: explain, propose compliant alternative, do **not** silent-apply.
 
 ### Step 4 — Views
 
-1. `create-view` or update an existing confirmed view.
-2. `add-to-view` for elements/relationships needed for the viewpoint purpose.
-3. Do not clear unrelated user content unless the hand-off explicitly requests a rebuild of that view.
+1. `create-view` (prefer `implementation_migration` or omit `viewpoint` if rejected per `archimate://recipes/roadmap-migration`) or update an existing confirmed view; keep Baseline and Target views separate.
+2. For migration roadmaps, use the two-band `Grouping` choreography from `archimate://recipes/roadmap-migration`: create `"Plateaus & Gaps"` (top band) and `"Work packages"` (bottom band) with `add-group-to-view`, stack them via `arrange-groups` (`arrangement: "column"`, `direction: "vertical"`, never `"tree"` or `"topology"`), `add-to-view` Plateaus and Gaps left to right chronologically inside `"Plateaus & Gaps"`, `add-to-view` work packages inside `"Work packages"` with sub-work-packages, sub-deliverables, and `ImplementationEvent`s nested via `parentViewObjectId`, and arrange each band with `layout-within-group` (`"row"`).
+3. Draw `Gap` `AssociationRelationship`s and `Plateau` `RealizationRelationship`s on the view (relying on `parentViewObjectId` nesting for composition/aggregation containment), run `detect-hub-elements`, and pass any high-fan-in `Plateau` resize hint to archi-layout in `Next specialist hint`.
+4. Do not clear unrelated user content unless the hand-off explicitly requests a rebuild of that view.
 
 ### Step 5 — Self-check
 

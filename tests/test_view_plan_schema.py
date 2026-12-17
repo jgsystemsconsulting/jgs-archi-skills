@@ -133,6 +133,17 @@ class ViewPlanSchemaTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("MUST NOT", proc.stdout)
 
+    def test_multi_plateau_and_brownfield_appendices_pass(self) -> None:
+        body = (
+            VALID_OUTCOME
+            + "\n## Appendix: Technical Hints\n"
+            + "Plateau, Gap, WorkPackage, Deliverable, ImplementationEvent; dryRun: true.\n"
+            + "\n## Appendix: Viewpoint Trace\n"
+            + "| Viewpoint | Purpose |\n|---|---|\n| Implementation and Migration | Roadmap |\n"
+        )
+        proc = self._run(body)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

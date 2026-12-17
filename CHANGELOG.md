@@ -8,6 +8,24 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
 
 ## [Unreleased]
 
+- O3 lifecycle orchestration: multi-plateau Baseline-to-Target-to-Gap-to-Migration
+  orchestration across `archi-orchestrator`, `archi-implementation-migration`
+  (`archimate://recipes/roadmap-migration` two-band `Grouping` choreography,
+  `Plateau`/`Gap`/`WorkPackage`/`Deliverable`/`ImplementationEvent` progression,
+  and Baseline preservation), `archi-documentation` (plateau assumptions and
+  baseline-vs-target rationale deltas), and `docs/CREATE_PATH.md`.
+- Brownfield Change / Refactor workflow: `helpers/nl_change_impact.py` extended
+  with backwards-compatible element-level matching (`affected_elements` and
+  `view_ids` propagation to `affected_views`), paired with deterministic
+  discovery, `dryRun: true` preview, batch-rule enforcement (`BATCH_ALREADY_ACTIVE`,
+  `BatchClosingCommand`), `idMap`/`relationshipIdMap` sync, `doublePlacements`
+  cleanup via `remove-from-view`, post-refactor `validate-model`, and refactor
+  lineage capture.
+- Full-chain traceability (`Motivation -> Strategy -> Business -> Application ->
+  Technology/Physical -> Implementation & Migration`), `visualNesting` diagram
+  object (`targetId`/`relatedId`) to `conceptId` mapping (with `Grouping` reset
+  awareness), and direct-vs-derived edge duplication explain-and-propose checks
+  in `archi-traceability`, `archi-model-qa`, and `docs/CREATE_PATH.md`.
 - ArchiMate 3.2 and JGS Archi Bridge v1.10.0 alignment: MCP inventory and
   documentation updated to 74 tools and 15 resources (`get-models`,
   `validate-model`, `change-element-type`, `change-relationship-type`,

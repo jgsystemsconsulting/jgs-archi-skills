@@ -52,7 +52,7 @@ Run compliance and coherence checks on the working model/views: element types, r
 ## MCP tools
 
 Read: `get-models`, `get-views`, `get-view-contents`, `get-element`, `get-relationships`, `search-elements`, `search-relationships`, `find-concept-usage`, `get-model-info`, `get-folders`, `get-folder-tree`, `list-specializations`, `get-specialization-usage`, `validate-model`  
-Optional authorized fix: `update-element`, `update-relationship`, `create-relationship`, `delete-relationship`, `move-to-folder`, `change-element-type`, `change-relationship-type`, `merge-elements` (only listed, user-approved fixes; preview refactoring tools with `dryRun: true` first and never run type changes inside a batch)
+Optional authorized fix: `update-element`, `update-relationship`, `create-relationship`, `delete-relationship`, `move-to-folder`, `remove-from-view`, `change-element-type`, `change-relationship-type`, `merge-elements` (only listed, user-approved fixes; preview refactoring tools with `dryRun: true` first and never run type changes inside a `begin-batch`/`end-batch` block)
 
 ## Procedure
 
@@ -77,6 +77,9 @@ Check open models with `get-models` first; pass `modelId` on model-acting calls 
 11. Specialization consistency: `list-specializations` and `get-specialization-usage` against `archimate://reference/archimate-specializations`
 12. Aspect naming hints: naming_convention aspect-hints (low severity; never auto-rename)
 13. Folder placement: folder_convention.py on a slice that includes folder_path (propose `move-to-folder`)
+14. Visual nesting resolution (`visualNesting`): `validate-model` returns `targetId` (child) and `relatedId` (parent) as diagram object IDs (`IDiagramModelArchimateObject`), not model element IDs, and resets parent context inside non-ArchiMate containers like `Grouping`. Map `targetId` and `relatedId` via `get-view-contents` to model `conceptId`s, verify the 5 backing structural types (`CompositionRelationship`, `AggregationRelationship`, `AssignmentRelationship`, `RealizationRelationship`, `SpecializationRelationship` in either direction), and propose either user-authorized `create-relationship` or un-nesting via `remove-from-view` / re-parenting.
+15. Direct versus derived edge duplication: detect redundant direct cross-layer edges that coexist with an explicit intermediate derived chain (or vice versa); flag via explain-and-propose and never call `delete-relationship` silently without explicit user authorization.
+16. Brownfield Change / Refactor audit: before any in-place refactor, require discovery (`get-models`, `search-elements`, `get-views`, `get-view-contents`), `python helpers/nl_change_impact.py` (`affected_views`, `affected_elements`, `must_reuse_element_ids`), explicit user confirmation, and `dryRun: true` preview (`idMap`, `relationshipIdMap`, `parallelRelationships`, `doublePlacements`, dropped `specialization`, reset box figures, dropped semantic attributes). Enforce batch safety (`change-element-type` and `change-relationship-type` fail inside `begin-batch`/`end-batch` with `BATCH_ALREADY_ACTIVE`; `merge-elements` requires identical source/target types so run `change-element-type` first outside batch when needed, cannot merge elements created inside the same uncommitted batch, and closes an active batch via `BatchClosingCommand`).
 
 ### Step 3 — Findings file
 Write structured findings (markdown + optional slice JSON for `compliance_validate` / thin checklist JSON).
@@ -85,7 +88,7 @@ Write structured findings (markdown + optional slice JSON for `compliance_valida
 For each violation: problem, why illegal/risky, compliant alternative, optional MCP action if approved. Prefer validator `proposed_alternative` text when offline.
 
 ### Step 5 — Apply only if authorized
-If fix set approved: apply minimally; re-read to confirm. Else stop at report.
+If fix set approved: apply minimally (`dryRun: true` preview first for refactoring tools, type changes outside batches, `merge-elements` outside batch or strictly last before `end-batch`); sync `reuse_registry` with `idMap`/`relationshipIdMap`, remove unwanted `doublePlacements` with `remove-from-view`, re-check dropped `specialization` profiles, reset figures, and semantic attributes, and re-run `validate-model` and `get-element`/`get-view-contents` to confirm. Else stop at report.
 
 ### Step 6 — Hand-back
 
