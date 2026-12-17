@@ -8,6 +8,12 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
 
 ## [Unreleased]
 
+- O6 public sites parity: aligned Bridge `v1.1.0` (`74` tools, `15` resources,
+  ArchiMate `3.2` metamodel oracle, `validate-model`, `dryRun`), `14`-skill
+  inventory, `25` viewpoints, bidirectional cross-repo and GitHub Pages links,
+  Target/Migration and Brownfield replay links, and Moorfield Range Phase C
+  (`docs/moorfield.html`) across `jgs-archi-skills`, `jgs-archi-skills-we`, and
+  `jgs-archi-mcp-public-site`.
 - O5 live E2E verification: upgraded `tests/live_mcp_smoke.py` to exercise all
   12 specialist roles across all 6 ArchiMate 3.2 layers against the live JGS
   Archi Bridge (74 tools, 15 resources, explicit `modelId` scoping via
@@ -35,8 +41,9 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
   object (`targetId`/`relatedId`) to `conceptId` mapping (with `Grouping` reset
   awareness), and direct-vs-derived edge duplication explain-and-propose checks
   in `archi-traceability`, `archi-model-qa`, and `docs/CREATE_PATH.md`.
-- ArchiMate 3.2 and JGS Archi Bridge v1.10.0 alignment: MCP inventory and
-  documentation updated to 74 tools and 15 resources (`get-models`,
+- ArchiMate 3.2 and JGS Archi Bridge v1.1.0 alignment (bundle symbolic name
+  `net.vheerden.archi.mcp_1.10.0`): MCP inventory and documentation updated to
+  74 tools and 15 resources (`get-models`,
   `validate-model`, `change-element-type`, `change-relationship-type`,
   `merge-elements`, and `archimate://reference/archimate-metamodel.json`).
 - Viewpoint selection matrix expanded from 12 to all 25 ArchiMate 3.2

@@ -37,9 +37,11 @@ MCP resources are the sole ArchiMate reference.
 
 ## Prerequisites
 
-- Archi with the JGS Archi Bridge plugin
+- Archi 5.7+ with the [JGS Archi Bridge](https://github.com/jgsystemsconsulting/jgs-archi-mcp)
+  plugin `v1.1.0` ([site](https://jgsystemsconsulting.github.io/jgs-archi-mcp/))
 - MCP endpoint (default): see [docs/MCP.md](docs/MCP.md)
-  (`http://127.0.0.1:18090/mcp`, 74 tools, 15 resources). ZCode attach:
+  (`http://127.0.0.1:18090/mcp`, 74 tools, 15 resources, ArchiMate 3.2 metamodel,
+  `validate-model`, `dryRun`, semantic attributes, specializations). ZCode attach:
   [Attach from ZCode](docs/MCP.md#attach-from-zcode)
 - Python 3.10+ (standard library only; no pip packages required)
 
@@ -139,7 +141,7 @@ Starter prompts (copy one line): [docs/prompts/README.md](docs/prompts/README.md
 /archi-orchestrator until: finance and ops can trace quote to cash on the model from a capability through a process to an application
 ```
 
-A sequenced Hatherley Plate mill walk is on the companion page [hatherley.html](docs/hatherley.html). Five views. CRM must not swallow MES. Author-run frozen brief. Rejecting the View Plan writes nothing. The working models and paste fences live in [jgs-archi-skills-we](https://github.com/jgsystemsconsulting/jgs-archi-skills-we).
+A sequenced Hatherley Plate mill walk is on the companion page [hatherley.html](docs/hatherley.html), and a sequenced Moorfield Range (Hawker Range Systems Ltd) walk is on [moorfield.html](docs/moorfield.html). Both are author-run frozen briefs; rejecting the View Plan writes nothing. The working models (Hatherley As-Is, Hatherley Target and Migration with all 12 specialists and brownfield replay under `models/hatherley-plate-target.archimate` and `prompts/target/`, and Moorfield Range) live in [jgs-archi-skills-we](https://github.com/jgsystemsconsulting/jgs-archi-skills-we) ([site](https://jgsystemsconsulting.github.io/jgs-archi-skills-we/)).
 
 ```mermaid
 flowchart LR
