@@ -1,0 +1,381 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+%
+% Design rationale paper for jgs-archi-skills v1.1.0.
+% Build with pdflatex, bibtex, and two pdflatex passes.
+% Verify with paper_lint.py (uk, strict) and prose_check.py.
+
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{soamfill}{gray}{0.95}
+\definecolor{soamgate}{gray}{0.78}
+
+\hyphenation{Archi-Mate Archi SOAM View-Plan}
+
+\begin{document}
+
+\title{Architectural Rationale for Skill-Orchestrated ArchiMate Modelling under Human Governance}
+
+\author{JG~Systems~Consulting~Ltd%
+\thanks{Manuscript grounded in \texttt{jgs-archi-skills} v1.1.0, JG Systems Consulting Ltd.}
+}
+
+\markboth{Architectural Design Rationale}{JG Systems Consulting Ltd, Skill-Orchestrated ArchiMate Modelling}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Enterprise architecture repositories fall behind engineering delivery when viewpoint choices, modelling rules, and rationale remain undocumented outside the modelling tool.
+Naive language-model diagram generators leave the system of record unchanged while copying metamodels into unstable prompts.
+Conversely, granting agents direct write primitives turns hallucination into unintended corruption of shared models.
+This paper presents the design rationale of \texttt{jgs-archi-skills} v1.1.0, a skill suite implementing Skill-Orchestrated ArchiMate Modelling over the JGS Archi Bridge Model Context Protocol server.
+Five decisions govern the suite.
+They cover a consume-only MCP boundary with externalised language resources, a user-signed View Plan contract before mutation, layer-scoped specialist decomposition, offline validators paired with bridge checks, and stateless skills storing rationale inside Archi.
+We trace each decision to threats and align it with ISO 15288 Clauses 6.4.2, 6.4.4, and 6.4.9 and ISO 42010 viewpoint concepts.
+Public repository checks record 264 passing unit tests across 29 modules and zero unknown references across 14 skills against a 74-tool, 15-resource inventory.
+We also report defect-discovery lessons from an unpublished author-run evaluation loop and state explicit enforcement and validity limits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+enterprise architecture, ArchiMate, Archi, design rationale, Model Context Protocol, ISO 15288
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+
+Enterprise architecture models are intended to operate as living systems of record for organisational change.
+In practice, delivery teams iterate weekly while architecture views fall behind by sprints.
+The bottleneck rarely stems from missing notation in ArchiMate~\cite{archimate32} or missing canvas features in Archi~\cite{archi}.
+Method execution resides informally in the modeller's head instead of inside a repeatable engineering workflow.
+Viewpoints are chosen by habit without recording stakeholder concerns, cross-layer traces drop under schedule pressure, and decision rationale migrates into slide decks detached from the model~\cite{lankhorst2017}.
+
+Generative language models appear to offer immediate relief, yet naive prompt-driven modelling introduces two failure modes.
+When an assistant emits standalone PlantUML, text descriptions, or unattached files beside the tool, the organisation's Archi file stays untouched and stale~\cite{camara2023,fill2023,nast2026}.
+Conversely, exposing a live Model Context Protocol (MCP) write interface directly to an unguided agent turns metamodel hallucination~\cite{ji2023,muff2024} and scope creep into silent repository corruption~\cite{hou2025}.
+Giving an assistant unconstrained write primitives risks more damage than generating throwaway pictures.
+
+This paper accounts for the design rationale behind \texttt{jgs-archi-skills} v1.1.0~\cite{jgsarchiskills}, the repository implementing Skill-Orchestrated ArchiMate Modelling (SOAM).
+Two unreviewed working drafts in the same repository describe how an architect runs SOAM on two example domains~\cite{jgssoampractice,jgssoamlong}.
+Those practice drafts report v1.0.0 with 69 bridge tools and 14 resources and deliberately omit design-space comparisons and repository audits.
+This paper complements those drafts by grounding the five architectural decisions in repository contracts, analysing rejected alternatives, mapping choices to ISO 15288~\cite{iso15288} and ISO 42010~\cite{iso42010}, and auditing v1.1.0 verification evidence.
+
+The contribution consists of three grounded artefacts.
+First, we formulate four threat classes linking LLM modelling failures and architecture debt to concrete design requirements.
+Second, we evaluate five design decisions using Questions, Options, and Criteria (QOC)~\cite{maclean1991} and map them onto ISO 15288 clauses and ISO 42010 correspondence concepts.
+Third, we separate publicly reproducible checks from unpublished author-run evaluation evidence and state explicit host-compliance limits.
+
+Section~\ref{sec:background} reviews the technical baseline, standards context, and numbered threat model.
+Section~\ref{sec:architecture} analyses the five design decisions and their QOC trade-offs.
+Section~\ref{sec:verification} presents the standards alignment, gate taxonomy, and verification audit.
+Section~\ref{sec:threats} states threats to validity, operational hazards, and security limits.
+Section~\ref{sec:related} situates the design against prior work, and Section~\ref{sec:conclusion} concludes.
+
+\section{Background and Threat Model}
+\label{sec:background}
+
+\subsection{Skills, Hosts, Archi, and Model Context Protocol}
+
+In this architecture, a \emph{skill} is a Markdown instruction package (\texttt{SKILL.md}) loaded into context by a coding-agent \emph{host} such as ZCode or Claude Code.
+The \emph{bridge} is the JGS Archi Bridge plugin (\texttt{jgs-archi-mcp}), which embeds an HTTP MCP server inside Archi 5.7 or later at \url{http://127.0.0.1:18090/mcp}~\cite{jgsarchibridge}.
+According to the offline snapshot in \texttt{docs/mcp/archi-bridge-inventory.json}, captured on 17 December 2026, Bridge v1.1.0 lists 74 tools and 15 \texttt{archimate} MCP resources~\cite{jgsarchiskills,jgsarchibridge}.
+
+ArchiMate 3.2 defines three core layers (Business, Application, Technology), Physical extension elements, Strategy and Implementation and Migration extensions, and the Motivation aspect~\cite{archimate32}.
+Archi implements model storage, viewpoint filtering, and visual diagramming~\cite{archi}.
+MCP standardises JSON-RPC communication between hosts and external servers through callable tools, readable resources, and prompts~\cite{mcp2025}.
+Bridge tools cover read discovery, element and relationship mutations, view layout, refactoring, and live metamodel checking (\texttt{validate-model}), while resources expose a bridge-implemented ArchiMate 3.2 metamodel snapshot and modelling recipes.
+
+\subsection{Standards and Design-Rationale Baseline}
+
+ISO 42010 defines an architecture description through explicit correspondence between stakeholders, concerns, viewpoints, and views~\cite{iso42010}.
+A viewpoint specifies conventions for constructing and interpreting a view so specific stakeholder concerns are addressed without extraneous notation.
+ISO 15288 (2023 edition) establishes technical processes for Stakeholder Needs and Requirements Definition (Clause 6.4.2), System Architecture Definition (Clause 6.4.4), and Verification (Clause 6.4.9)~\cite{iso15288}.
+Clause 6.4.4 covers selecting viewpoints, maintaining traceability across architectural entities, and recording decision rationale.
+
+Classic software engineering literature showed that design rationale decays unless captured alongside structural artefacts.
+Parnas and Clements observed that documenting a rationalised design structure supports review and maintenance, while warning that post-hoc documentation can paper over messy design reality~\cite{parnas1986}.
+MacLean et al.\ formalised design space analysis through Questions, Options, and Criteria so rejected alternatives remain inspectable alongside chosen structures~\cite{maclean1991}.
+
+\subsection{Threat Model for LLM Model Authoring}
+
+Four threats define the problem space that \texttt{jgs-archi-skills} bounds.
+Threat \texttt{T1} (metamodel hallucination) arises because language models emit plausible but illegal element types and relationships~\cite{ji2023}.
+Muff and Fill showed experimentally that ChatGPT-4 misinterprets semantic constraints and invents schema properties on complex JSON metamodels~\cite{muff2024}, while C{\'a}mara et al.\ documented syntactic and semantic UML errors outside narrow prompts~\cite{camara2023}.
+Threat \texttt{T2} (detached parallel artefacts) occurs when generative pipelines emit standalone text or diagrams outside the enterprise repository~\cite{fill2023,nast2026,dirrocco2025}.
+
+Threat \texttt{T3} (unbounded write mutation) emerges when an agent accesses live MCP tools without scope limits or human checkpoints~\cite{hou2025}.
+Hou et al.\ (preprint) catalogue privilege abuse, prompt injection, and unintended state mutation across unconstrained MCP surfaces~\cite{hou2025}.
+Threat \texttt{T4} (rationale decay and unverified over-trust) combines missing provenance with human complacency.
+Perry et al.\ found in a security user study that programmers using AI assistants often accepted flawed code~\cite{perry2023}, highlighting the risk of uncritical sign-off when automated checks are absent.
+
+\section{System Architecture and Design Rationale}
+\label{sec:architecture}
+
+\input{figures/fig-architecture.tex}
+
+Fig.~\ref{fig:architecture} shows the bounded runtime topology of \texttt{jgs-archi-skills} v1.1.0~\cite{jgsarchiskills}.
+A host loads Markdown skills installed via \texttt{install.py}, invokes local Python 3.10 standard-library helpers, and calls the bridge over HTTP MCP.
+Five architectural decisions govern this layout.
+Table~\ref{tab:qoc} summarises the Questions, Options, and Criteria analysis for each decision, and the subsections below trace the chosen mechanisms and rejected alternatives.
+
+\begin{table*}[!t]
+\caption{Design space analysis (QOC) across the five architectural decisions in \texttt{jgs-archi-skills}.}
+\label{tab:qoc}
+\centering
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Design Question} & \textbf{Options Considered} & \textbf{Chosen Option and Rejected-Option Cost} \\
+\midrule
+D1 Consume-only MCP boundary & Where should the ArchiMate metamodel and bridge tools live? & (a) Prompt-embedded tables; (b) Forked plugin; (c) Consume-only MCP allowlist & Chose (c) to avoid prompt bloat and dual maintenance. Rejected (a) due to metamodel drift; rejected (b) to isolate plugin defects. Offline subset fixture still risks minor lag. \\
+D2 User-signed View Plan contract & When should scope and viewpoints lock before model writes? & (a) Direct prompt-to-create; (b) Server token lock; (c) Host-enforced View Plan gate & Chose (c) for immediate Archi compatibility without bridge changes. Rejected (a) under threat T3; deferred (b) to future bridge work, leaving prompt-compliance reliance. \\
+D3 Specialist decomposition & Should one skill or multiple role skills author models? & (a) Monolithic skill; (b) Open user-invoked skills; (c) Orchestrator plus 12 specialists & Chose (c) to bound tool surfaces and enforce negative scope. Rejected (a) for context bloat and (b) to block ungated writes. Trade-off is cross-specialist hand-off overhead. \\
+D4 Run contracts and offline validators & How should run hygiene and schema quality be checked? & (a) Prompt-only prose; (b) Third-party Python stack; (c) 8 run gates plus 18 stdlib helpers & Chose (c) for zero-dependency portability across hosts. Rejected (a) due to long-session drift; rejected (b) to avoid virtual-environment friction. Helpers still check syntax, not intent. \\
+D5 Model-resident rationale & Where should provenance and view rationale persist? & (a) External SQLite or Markdown store; (b) Model documentation fields & Chose (b) so Archi stays self-contained if skills are removed. Rejected (a) to prevent split state. Trade-off is mutable fields without immutable audit logs. \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+\subsection{Decision D1, Consume-Only Boundary and Externalised Metamodel}
+
+Skills operate under a consume-only policy documented in \texttt{AGENTS.md} and \texttt{docs/MCP.md}.
+Skills call MCP tools and read \texttt{archimate} resources without modifying \texttt{jgs-archi-mcp} or duplicating ArchiMate tables into prompts (\texttt{NG-1} and \texttt{NG-4} in \texttt{docs/CREATE\_PATH.md}).
+The inventory file \texttt{docs/mcp/archi-bridge-inventory.json} lists the 74 allowed tools and 15 resource URIs alongside flags banning plugin edits and table copies.
+
+Keeping ArchiMate rules in bridge resources prevents dual maintenance when the bridge updates and keeps prompt context compact.
+Separating repositories routes suspected bridge bugs through \texttt{/jgs-upstream-feedback} as redacted metadata issues rather than ad-hoc handler patches.
+Offline, \texttt{helpers/validate\_skill\_mcp\_refs.py} scans every \texttt{SKILL.md} file under \texttt{skills} and exits non-zero if any cited tool or URI is absent from the inventory.
+That validator prevents static prompt drift in skill files, whereas the bridge itself rejects hallucinated tool names at runtime.
+
+An intentional exception balances offline testability.
+The helper \texttt{helpers/compliance\_validate.py} reads a compact fixture in \texttt{helpers/fixtures/compliance\_allowlist.json} so unit tests run without a live Archi process.
+Documentation restricts that fixture to offline test coverage and designates live MCP resources and \texttt{validate-model} as authoritative.
+
+\subsection{Decision D2, User-Signed View Plan Contract}
+
+Every modelling session enters through \texttt{/archi-orchestrator}.
+Before authoring begins, Step~1 (\texttt{ORCH-01}) elicits seven plain-language fields covering Problem, Stakeholders, Concerns, Scope, Current state, Target state, and Expected outcome.
+Step~1b selects a stop rule.
+The default \texttt{named-deliverable} rule halts once named views and exclusions hold.
+The alternative \texttt{outcome-until} rule runs at most one full plan-order pass plus the close path without silent specialist re-dispatch.
+
+Step~2 drafts a plain-language View Plan omitting element-type catalogues from its body.
+The validator \texttt{helpers/view\_plan\_schema.py} checks ten required headings and verifies that \texttt{Done When} contains a valid \texttt{Stop rule}, non-empty \texttt{Pass checks}, and non-empty \texttt{MUST NOT} exclusions.
+Step~4 requires explicit user approval, revision, or abortion.
+Gate \texttt{CP-G1} in \texttt{docs/CREATE\_PATH.md} instructs every specialist to stop without mutating until confirmation equals \texttt{approved}.
+On brownfield models, read-only discovery and deterministic impact estimation (\texttt{helpers/nl\_change\_impact.py}) remain permitted prior to sign-off.
+This design is a host-agent instruction contract instead of a cryptographic lock; its runtime safety relies on agent compliance unless Pending Approvals is active in the bridge.
+
+\subsection{Decision D3, Orchestrator-Dispatched Specialist Decomposition}
+
+\input{figures/fig-run-flow.tex}
+
+As listed in \texttt{SKILLS.md}, the suite partitions 14 skills into two user entrypoints and 12 orchestrator-dispatched specialists.
+Users invoke only \texttt{/archi-orchestrator} for modelling or \texttt{/jgs-upstream-feedback} for reporting pack defects.
+Specifying specialists as non-user entrypoints (\texttt{SPEC-02}) prevents users from accidentally invoking a layer writer without elicitation or a signed View Plan.
+
+Two read-only specialists prepare the plan.
+\texttt{/archi-elicit} normalises raw text into the seven intent fields and marks derived facts as \texttt{inferred}.
+\texttt{/archi-viewpoint-select} ranks 25 viewpoint keys via \texttt{helpers/viewpoint\_selection\_matrix.py} from stakeholder, concern, purpose, and abstraction axes.
+It emits a Viewpoint Trace Table checked by \texttt{helpers/viewpoint\_trace\_schema.py} that records both selected and rejected alternatives.
+
+Post-approval execution dispatches only the layer specialists named in the View Plan across Motivation, Capability and Strategy, Business, Application, Technology and Physical, and Implementation and Migration.
+Omitting unconfirmed layers encodes negative scope so a capability brief never spawns an unwanted roadmap.
+Four close-path specialists then run sequentially (Fig.~\ref{fig:runflow}), executing \texttt{/archi-traceability} across six vertical tiers, \texttt{/archi-model-qa}, \texttt{/archi-layout}, and \texttt{/archi-documentation}.
+\texttt{/archi-model-qa} pairs live \texttt{validate-model} checks with an explain-and-propose policy, forbidding silent rewrites or automatic merges of ambiguous concepts.
+In-place refactors require confirmation and a \texttt{dryRun} preview; \texttt{change-element-type} and \texttt{change-relationship-type} must run outside \texttt{begin-batch} blocks, whereas \texttt{merge-elements} runs outside a batch or strictly last before \texttt{end-batch}.
+
+\subsection{Decision D4, Deterministic Run Gates and Offline Validators}
+
+Natural-language prompts remain vulnerable to drift over long sessions, so \texttt{docs/CREATE\_PATH.md} defines eight run gates (\texttt{CP-G1} to \texttt{CP-G8}).
+Gate \texttt{CP-G2} requires fresh MCP queries (\texttt{search-elements}, \texttt{get-view-contents}) at the start of each specialist and after context compaction.
+Gate \texttt{CP-G3} requires every candidate to receive an explicit disposition (\texttt{captured}, \texttt{folded}, \texttt{needs-user}, or \texttt{out-of-scope}), checked by \texttt{helpers/disposition.py}.
+Gate \texttt{CP-G5} places notes last below content with omitted height, while \texttt{CP-G6} requires post-layout \texttt{assess-layout} inspection across all dimensions plus visual review of an \texttt{export-view} PNG.
+Gate \texttt{CP-G7} stops initial generation at a draft checkpoint, and \texttt{CP-G8} forces a single small view call first so UI-thread errors fail before batch mutations.
+
+Eighteen Python 3.10 standard-library files in \texttt{helpers} support these gates without third-party dependencies.
+The helper modules cover schema validators (View Plan, trace, rationale, completion summary, prompt card) and analysis checks (compliance, documentation coverage, naming, folders, reuse, layout, disposition).
+Additional utilities supply the viewpoint selection matrix, brownfield impact planning, MCP reference scan, manifest check, and header management.
+Naming and folder rules live in \texttt{docs/MODELLING\_CONVENTIONS.md} and represent JGS house style, including \texttt{title-collapse-v1} normalisation, outside ArchiMate language rules.
+
+\subsection{Decision D5, Stateless Skills and Model-Resident Rationale}
+
+Instead of maintaining an external SQLite database or sidecar decision log, \texttt{AGENTS.md} and \texttt{docs/CREATE\_PATH.md} keep skills stateless and persist rationale inside Archi.
+Under gate \texttt{CP-G4}, created elements begin their \texttt{documentation} field with an \texttt{Evidence} line citing \texttt{stated}, \texttt{inferred}, or \texttt{existing} provenance.
+Relationships require non-empty rationale passed at creation or update alongside type-conditional attributes such as \texttt{accessType}, \texttt{influenceStrength}, and \texttt{associationDirected}.
+
+At closeout, \texttt{/archi-documentation} produces per-view rationale validated by \texttt{helpers/rationale\_schema.py} across eight non-empty headings, including \texttt{Assumptions}, \texttt{Decisions}, \texttt{Exclusions}, and \texttt{Open Questions}.
+Validated text writes into Archi view and model documentation via \texttt{update-view} and \texttt{update-model}, while \texttt{helpers/completion\_summary\_schema.py} checks seven summary blocks.
+For brownfield edits, \texttt{helpers/nl\_change\_impact.py} computes affected views, affected elements, and must-reuse identifiers via deterministic token matching so shared concepts stay intact.
+If an organisation deletes the skill pack, the Archi model stays self-contained.
+
+\section{Standards Alignment and Verification Audit}
+\label{sec:verification}
+
+\subsection{Gate Taxonomy and Standards Alignment}
+
+Repository documents define three distinct check layers whose scopes must not be conflated.
+First, \emph{run gates} (\texttt{CP-G1} to \texttt{CP-G8}) are behavioural contracts inside \texttt{docs/CREATE\_PATH.md} governing specialist execution.
+Second, \emph{live bridge checks} execute inside \texttt{validate-model} over five dimensions, covering \texttt{relationshipLegality}, \texttt{viewpointConformance}, \texttt{visualNesting}, \texttt{semanticAttributes}, and \texttt{orphanElements}.
+Third, the \emph{local evaluation ledger} (\texttt{G0} to \texttt{G9}) sits in a gitignored file (\texttt{GATES.md}) and wraps five offline model-quality checkers (\texttt{G3} to \texttt{G7}) alongside scenario, unit-test, logging, and confirmation checks.
+
+\begin{table*}[!t]
+\caption{Alignment of design decisions with threats, ISO 15288 clauses, ISO 42010 concepts, and repository verification.}
+\label{tab:traceability}
+\centering
+{\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.08\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Threats} & \textbf{ISO 15288 Alignment} & \textbf{ISO 42010 Concept} & \textbf{Mechanism and Check Scope} \\
+\midrule
+D1 Consume-only MCP boundary & T1, T3 & Clause 6.4.4 (modelling rules and conventions) & Architecture description language and metamodel & \texttt{archi-bridge-inventory.json}; \texttt{validate\_skill\_mcp\_refs.py} checks static \texttt{SKILL.md} drift only \\
+D2 Signed View Plan contract & T3, T4 & Clause 6.4.2 (stakeholder needs agreement) & Stakeholder, concern, and viewpoint correspondence & \texttt{ORCH-01}, \texttt{CP-G1}; \texttt{view\_plan\_schema.py} checks headings without runtime interlock \\
+D3 Specialist decomposition & T1, T3 & Clause 6.4.4 (view generation across layers) & Architecture viewpoint selection and trace & 2 entrypoints plus 12 specialists; \texttt{viewpoint\_trace\_schema.py} checks trace structure \\
+D4 Run gates and offline checks & T1, T4 & Clause 6.4.9 (verification of artefacts) & Consistency and correspondence checks & \texttt{CP-G1} to \texttt{CP-G8}, \texttt{validate-model}, 264 unit tests across 29 test files \\
+D5 Model-resident rationale & T2, T4 & Clause 6.4.4 (architecture rationale record) & Architecture rationale and decisions & \texttt{CP-G4} \texttt{Evidence} line, \texttt{rationale\_schema.py}, \texttt{docs\_coverage.py} \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+Table~\ref{tab:traceability} maps Decisions D1 to D5 to threats \texttt{T1} to \texttt{T4}, ISO 15288 clauses, and ISO 42010 concepts.
+This mapping reflects structural alignment instead of formal standards conformance certification.
+In particular, \texttt{view\_plan\_schema.py} and \texttt{validate\_skill\_mcp\_refs.py} verify syntactic completeness and static reference consistency without proving semantic adequacy against stakeholder intent.
+
+\subsection{Public Repository Verification}
+
+Three automated checks are directly reproducible from the public MIT repository checkout at v1.1.0.
+First, \texttt{python -m unittest discover -s tests -q} passes all 264 unit tests across 29 test files in 6.775~s.
+These tests verify offline helpers, schema validators, naming conflicts, geometry checks, impact matching, companion site links, specialist contracts, and release-gate logic without calling a live bridge.
+Second, \texttt{python helpers/validate\_skill\_mcp\_refs.py} scans all 14 \texttt{SKILL.md} files and reports zero unknown references against the 74 tools and 15 resources in \texttt{docs/mcp/archi-bridge-inventory.json}.
+Third, \texttt{python scripts/check\_release.py} exits zero.
+That gate verifies required governance files, absent forbidden paths and leak tokens, Python copyright headers, zero byte-order marks in parser-critical files, skill frontmatter, and six-source version agreement at v1.1.0.
+
+\subsection{Unpublished Author-Run Evaluation Loop}
+
+Separate from the public MIT tree, the repository checkout contains gitignored, proprietary (\texttt{LicenseRef-JGSC-Proprietary}) evaluation artefacts under \texttt{GATES.md}, \texttt{docs/eval/}, and \texttt{docs/evidence/eval-loop/}.
+We report those internal results strictly as author-run defect discovery over one frozen logistics scenario, Meridian Freight (\texttt{docs/eval/reference-scenario.md}, 28 August 2026), specifying six views across five domains plus cross-layer traceability.
+Table~\ref{tab:evalloop} summarises the recorded runs in \texttt{ITERATION-0.md}, \texttt{ITERATION-1.md}, and \texttt{iter-confirm}.
+
+\begin{table}[!t]
+\caption{Internal author-run evaluation loop results across baseline, replay, and confirmation runs.}
+\label{tab:evalloop}
+\centering
+{\scriptsize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth} l c c c@{}}
+\toprule
+\textbf{Dimension} & \textbf{Gate} & \textbf{Iter-0} & \textbf{Iter-1} & \textbf{Confirm} \\
+\midrule
+Compliance findings & G3 & 40 & 0 & 0 \\
+Naming conflicts & G4 & 0 & 0 & 0 \\
+Rationale findings & G5 & 0 & 0 & 0 \\
+Docs coverage findings & G6 & 0\textsuperscript{a} & 0 & 0 \\
+Layout check findings & G7 & 0\textsuperscript{b} & 0 & 0 \\
+Completion summary & n/a & pass & pass & pass \\
+\bottomrule
+\end{tabularx}}
+\vspace{1mm}
+\parbox{\columnwidth}{\scriptsize \textsuperscript{a}Raw run missed documentation on 12 of 73 relationships prior to backfill. \textsuperscript{b}Five of six views initially rated \texttt{fair} under \texttt{assess-layout} before manual routing escalation; final bridge ratings reached 4 excellent and 2 good in Iter-0 and Iter-1.}
+\end{table}
+
+The baseline run (\texttt{Iter-0}) exposed three concrete design defects that drove repository fixes.
+First, \texttt{compliance\_validate.py} reported 40 findings on a model already accepted by live \texttt{validate-model} because the offline fixture lacked \texttt{Assessment}, \texttt{Outcome}, and 12 relationship patterns.
+Only one attempted edge (\texttt{Realization} from \texttt{Goal} to \texttt{Outcome}) was rejected by the bridge and changed to \texttt{Influence}.
+Second, 12 of 73 relationships initially lacked documentation due to an overwritten transcript and pagination skip, prompting mandatory relationship documentation and post-build existence verification in \texttt{docs/CREATE\_PATH.md}.
+Third, five of six views initially rated \texttt{fair} because Eclipse Layout Kernel (ELK) routing left diagonal terminal segments, motivating the routing escalation sequence codified in \texttt{/archi-layout}.
+
+The drop from 40 compliance findings in \texttt{Iter-0} to zero in \texttt{Iter-1} reflects widening the offline fixture, not improved LLM generation.
+Both \texttt{Iter-1} and \texttt{iter-confirm} replayed the same unchanged \texttt{build-plan.json} through a deterministic builder script onto a 59-element, 73-relationship, six-view model instead of running fresh unconstrained LLM sessions.
+In addition, the confirmation run overwrote \texttt{iter-1/transcript-specialists.json} because both shared a plan output path.
+These runs demonstrate repeatable script replay and fixture alignment, not generalisation across unseen briefs.
+
+\subsection{Scripted Live Smoke and Repository Discrepancies}
+
+An opt-in manual smoke harness (\texttt{tests/live\_mcp\_smoke.py}, documented in \texttt{docs/live-mcp-smoke.md} on 17 December 2026) executes direct Python MCP calls without an LLM or skill-file loading.
+It exercises the tool contracts of all 12 specialist roles against Bridge v1.1.0, checking multi-model \texttt{modelId} scoping (leaving three co-open models with \texttt{dirty} false) and zero \texttt{validate-model} errors.
+It also exports two PNG views (19 elements and 19 connections, plus 8 elements and 6 connections), previews \texttt{dryRun} refactors, and runs seven offline helpers.
+
+Audit of the v1.1.0 tree also surfaced two minor documentation discrepancies.
+\texttt{README.md} still shows a \texttt{1.0.2} badge despite six-source agreement on \texttt{1.1.0} in \texttt{check\_release.py}.
+An older setup block in \texttt{AGENTS.md} likewise cites 69 tools and 14 resources instead of 74 and 15.
+
+\section{Threats to Validity and Operational Limits}
+\label{sec:threats}
+
+Six architectural and methodological limits bound these claims.
+First, the suite targets Archi 5.7+ and JGS Archi Bridge exclusively, leaving portability to Sparx Enterprise Architect, LeanIX, or coArchi multi-user repositories unestablished.
+Second, the offline compliance allowlist covers a verified subset of ArchiMate 3.2 instead of the complete Open Group specification.
+Third, host compliance with Markdown skills is voluntary.
+Without Pending Approvals active in the bridge, an agent can bypass \texttt{CP-G1}, fabricate approval status, or exceed post-approval \texttt{MUST NOT} bounds because no server-side plan token restricts tool calls.
+Fourth, stochastic LLM generation can produce inconsistent element names or decomposition depth across runs even with \texttt{title-collapse-v1} normalisation.
+Fifth, \texttt{nl\_change\_impact.py} relies on lexical keyword matching instead of semantic graph traversal, missing paraphrased change requests.
+Sixth, no controlled human study or timing experiment measures practitioner productivity, approval fatigue, or comprehension against manual modelling.
+
+\emph{Operational and security hazards.}
+Repository documentation records concrete bridge failure modes that practitioners must manage.
+The bridge binds to the last model emitting a \texttt{MODEL\_OPENED} event, so models created with \texttt{Ctrl+N} must be saved, closed, and reopened before running~\cite{jgsarchiskills}.
+Furthermore, \texttt{export-view} accepts no \texttt{modelId} parameter and reads the active bound model, while UI-thread errors (\texttt{MUTATION\_FAILED}) under \texttt{CP-G8} require restarting the bridge connection.
+From a security standpoint, the default localhost HTTP endpoint carries no authentication or TLS, exposing write tools to local processes unless Pending Approvals mode is enabled.
+In addition, reading confidential enterprise models into external LLM hosts creates data-egress and prompt-injection risks through model documentation text.
+
+\emph{Internal, external, and construct validity.}
+The repository authors created the skills, frozen scenario, smoke harness, and evaluation runs, creating confirmation bias and non-reproducible internal evidence where files remain gitignored.
+Companion drafts cite two author-run example models in manufacturing and defence training domains~\cite{jgssoampractice}, yet independent third-party adoption remains unmeasured.
+Finally, passing structural validators and layout metrics verifies syntactic legality and non-overlapping geometry, not architectural soundness or stakeholder consent.
+
+\section{Related Work}
+\label{sec:related}
+
+\begin{table}[!t]
+\caption{Comparison of prior literature with mechanisms in \texttt{jgs-archi-skills}.}
+\label{tab:related}
+\centering
+{\scriptsize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.21\columnwidth} >{\raggedright\arraybackslash}p{0.33\columnwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Source} & \textbf{Established Finding or Limit} & \textbf{Design Response in Suite} \\
+\midrule
+C{\'a}mara et al.~\cite{camara2023}, Fill et al.~\cite{fill2023} & Mixed UML reliability and detached conceptual diagrams & Mutates Archi directly via MCP; rejects parallel diagram artefacts \\
+Muff and Fill~\cite{muff2024} & LLMs fail on complex JSON metamodels and invent properties & Keeps metamodel in bridge resources; checks via \texttt{validate-model} \\
+Nast et al.~\cite{nast2026}, Chen and Zhao~\cite{chen2024}, Di Rocco et al.~\cite{dirrocco2025} & Text-to-ArchiMate and multi-agent EA focus on generation over gates & Adds View Plan contract (\texttt{CP-G1}), stop rules, and QA close-path \\
+Hou et al.~\cite{hou2025}, Perry et al.~\cite{perry2023} & MCP misuse threats and programmer over-trust in AI code & Allowlist scan, \texttt{dryRun} previews, explain-and-propose QA \\
+Parnas and Clements~\cite{parnas1986}, MacLean et al.~\cite{maclean1991} & Rationale decays or becomes post-hoc rationalisation & Persists rejected viewpoints and 8-section view rationale in Archi \\
+Lankhorst~\cite{lankhorst2017}, Moody~\cite{moody2009} & EA stakeholder communication and notation economy & Sequential ELK layout, \texttt{assess-layout}, and PNG close-out \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+Table~\ref{tab:related} situates \texttt{jgs-archi-skills} against conceptual modelling, multi-agent enterprise architecture, MCP security, and design-rationale work.
+C{\'a}mara et al.~\cite{camara2023} and Fill et al.~\cite{fill2023} demonstrated early LLM diagramming alongside syntactic fragility and detachment from native repositories.
+Muff and Fill~\cite{muff2024} showed experimentally that prompting with complex metamodels degrades accuracy, supporting Decision D1's reliance on bridge validation, though resource-grounded agents must still interpret metamodel descriptions at runtime.
+
+Nast et al.~\cite{nast2026} generated ArchiMate models from text, Chen and Zhao~\cite{chen2024} proposed multi-agent adaptive enterprise architecture design, and Di Rocco et al.~\cite{dirrocco2025} surveyed LLMs in model-driven engineering.
+Those efforts prioritise generative synthesis over brownfield reuse constraints and human scope sign-off inside an incumbent Archi repository.
+For systems governance, Hou et al.~\cite{hou2025} mapped MCP privilege threats requiring scoped permissions, while Perry et al.~\cite{perry2023} documented developer over-reliance on AI code assistants.
+Parnas and Clements~\cite{parnas1986}, MacLean et al.~\cite{maclean1991}, Lankhorst~\cite{lankhorst2017}, and Moody~\cite{moody2009} supply the rationale and notation-economy foundations that Decisions D3 to D5 encode as mandatory close-path stages.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The architectural boundaries of \texttt{jgs-archi-skills} v1.1.0 are justified as targeted responses to metamodel hallucination, detached parallel diagrams, unbounded tool writes, and rationale decay.
+Separating intent elicitation and View Plan sign-off from layer writes bounds initial scope, while keeping ArchiMate 3.2 rules inside a consume-only bridge avoids prompt copies.
+Decomposing work across 12 specialists, verifying artefacts with 18 standard-library helpers, and storing eight-section rationale inside Archi align practice with ISO 15288 and ISO 42010.
+Public verification passes 264 unit tests across 29 modules and reports zero unknown tool or resource citations across 14 skills, while internal author-run loops surfaced concrete layout and documentation defects.
+Future engineering and empirical work should enforce signed View Plan tokens server-side inside the bridge, publish open evaluation transcripts, and run controlled multi-architect trials comparing gated workflows against manual modelling.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,54 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  actor/.style={draw, rounded corners=2pt, fill=soamfill, align=center, inner sep=3.5pt, minimum height=9.5mm, minimum width=26mm},
+  orch/.style={draw, thick, rounded corners=2pt, fill=soamgate, align=center, inner sep=3.5pt, minimum height=9.5mm, minimum width=38mm, font=\sffamily\scriptsize\bfseries},
+  spec/.style={draw, rounded corners=2pt, fill=soamfill, align=center, inner sep=3.5pt, minimum height=9.5mm, minimum width=34mm},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  darr/.style={-{Latex[length=2mm]}, thick, dashed}
+]
+
+% Top row: Out-of-band feedback -> Architect -> Orchestrator -> Offline Helpers
+\node[actor] (user) {Architect\\(Human Governor)};
+\node[spec, left=10mm of user, minimum width=32mm] (fb) {\texttt{/jgs-upstream-feedback}\\Skill-Meta Issues Only\\(Zero Model Access)};
+\node[orch, right=14mm of user] (orch) {\texttt{/archi-orchestrator}\\Intent, View Plan, Stop Rule};
+\node[spec, right=11mm of orch, minimum width=34mm] (helpers) {Offline Python Helpers (18)\\Schemas, Matrix, Impact, Lint};
+
+% Middle row: Specialist groups positioned symmetrically around orch/layers
+\node[spec, below=12mm of orch, minimum width=36mm] (layers) {Layer Specialists (6)\\Motivation, Strategy, Business,\\Application, Tech/Phys, Impl};
+\node[spec, left=8mm of layers, minimum width=36mm] (ro) {Read-Only Pre-Gate\\ \texttt{/archi-elicit}\\ \texttt{/archi-viewpoint-select}};
+\node[spec, right=8mm of layers, minimum width=36mm] (close) {Close-Path Specialists (4)\\Traceability, Model QA,\\Layout, Documentation};
+
+% Bottom row: Consume-only boundary -> Bridge -> Archi
+\node[orch, below=15mm of layers, xshift=-8mm, minimum width=58mm] (mcp) {JGS Archi Bridge MCP (Localhost HTTP)\\74 tools, 15 \texttt{archimate} resources, Pending Approvals};
+\node[actor, right=15mm of mcp, minimum width=34mm] (archi) {Archi 5.7+ Model\\Sole System of Record\\(Elements, Views, Docs)};
+
+% Dashed boundary around MCP consume-only contract (label below so top arrows stay clear)
+\draw[dashed, thick, rounded corners=3pt]
+  ([xshift=-3mm,yshift=3.0mm]mcp.north west) rectangle ([xshift=3mm,yshift=-3.0mm]mcp.south east);
+\node[font=\sffamily\tiny\bfseries, anchor=north west] at ([xshift=-2mm,yshift=-3.6mm]mcp.south west) {CONSUME-ONLY BOUNDARY (NO PLUGIN FORK OR METAMODEL COPY)};
+
+% Arrows
+\draw[darr] (user.west) -- node[above, yshift=1.5pt, font=\sffamily\tiny] {pack defect} (fb.east);
+\draw[arr] (user.east) -- node[above, yshift=1.5pt, font=\sffamily\tiny] {intent + sign-off} (orch.west);
+\draw[darr] (orch.east) -- node[above, yshift=1.5pt, font=\sffamily\tiny] {plan lint} (helpers.west);
+
+\draw[arr] (orch.south west) -- ++(-4mm,-3mm) -| (ro.north);
+\draw[arr] (orch.south) -- node[right, xshift=1pt, font=\sffamily\tiny] {approved plan} (layers.north);
+\draw[arr] (orch.south east) -- ++(4mm,-3mm) -| (close.north);
+
+\draw[darr] (ro.south) |- ([yshift=1mm]mcp.west) node[pos=0.25, left, xshift=-1pt, font=\sffamily\tiny] {read-only};
+\draw[arr] (layers.south) -- ++(0,-6mm) -| ([xshift=4mm]mcp.north) node[pos=0.75, right, xshift=1pt, font=\sffamily\tiny] {scoped writes};
+\draw[arr] (close.south) -- ++(0,-6mm) -| ([xshift=18mm]mcp.north) node[pos=0.20, above, yshift=1pt, font=\sffamily\tiny] {read + scoped writes};
+
+\draw[darr] ([xshift=8mm]close.north) -- node[right, xshift=1pt, font=\sffamily\tiny] {slice check} ([xshift=-6mm]helpers.south);
+\draw[arr] (mcp.east) -- node[above, yshift=1.5pt, font=\sffamily\tiny] {live model} (archi.west);
+
+\end{tikzpicture}
+\caption{Bounded runtime topology of \texttt{jgs-archi-skills} v1.1.0. Solid arrows indicate mutating or primary orchestration paths and dashed arrows indicate read-only queries, offline helper checks, or out-of-band issue reporting.}
+\label{fig:architecture}
+\end{figure*}
