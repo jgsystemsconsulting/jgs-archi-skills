@@ -23,7 +23,8 @@ Method text lives in this pack. The Archi plugin is [jgs-archi-mcp](https://gith
 |---|---|---|
 | Practice (IEEE Software shape) | [ieee/soam-ieee-software.pdf](ieee/soam-ieee-software.pdf) | 4 |
 | Long preprint | [ieee/soam-ieee-long.pdf](ieee/soam-ieee-long.pdf) | 7 |
-| TeX | [ieee/soam-ieee-software.tex](ieee/soam-ieee-software.tex), [ieee/soam-ieee-long.tex](ieee/soam-ieee-long.tex) | |
+| Design rationale (v1.1.0) | [../paper/soam-design-rationale.pdf](../paper/soam-design-rationale.pdf) | 7 |
+| TeX | [ieee/soam-ieee-software.tex](ieee/soam-ieee-software.tex), [ieee/soam-ieee-long.tex](ieee/soam-ieee-long.tex), [../paper/soam-design-rationale.tex](../paper/soam-design-rationale.tex) | |
 
 Build: `docs/papers/ieee/build.sh` (short), `docs/papers/ieee/build-long.sh` (long).
 

@@ -1,0 +1,51 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  box/.style={draw, rounded corners=1.5pt, align=center, inner sep=3pt,
+    minimum height=6.5mm, text width=0.45\columnwidth, fill=soamfill},
+  gate/.style={draw, thick, rounded corners=1.5pt, align=center, inner sep=3pt,
+    minimum height=7.0mm, text width=0.45\columnwidth, fill=soamgate,
+    font=\sffamily\scriptsize\bfseries},
+  sm/.style={draw, rounded corners=1.5pt, align=center, inner sep=2.5pt,
+    minimum height=6.5mm, text width=0.33\columnwidth, fill=soamfill},
+  term/.style={draw, dashed, rounded corners=1.5pt, align=center, inner sep=2.5pt,
+    minimum height=6.5mm, text width=0.17\columnwidth, fill=soamfill},
+  arr/.style={-{Latex[length=1.8mm]}, thick},
+  darr/.style={-{Latex[length=1.8mm]}, thick, dashed}
+]
+
+\node[box] (I) {Intent and Stop Rule (\texttt{ORCH-01})};
+\node[box, below=3.2mm of I] (E) {Normalise Intent (\texttt{/archi-elicit})};
+\node[box, below=3.2mm of E] (V) {Draft View Plan + \texttt{/archi-viewpoint-select}};
+\node[gate, below=3.8mm of V] (A) {CP-G1 View Plan Approved?};
+\node[term, right=7.5mm of A] (X) {Abort\\(No Writes)};
+\node[box, below=5.0mm of A] (L) {Confirmed Layer Specialists (1--6)\\(One Plan-Order Pass)};
+
+\node[sm, below=4.5mm of L, xshift=-0.20\columnwidth] (T) {1. Traceability};
+\node[sm, right=5mm of T] (Q) {2. Model QA};
+\node[sm, below=3.5mm of Q] (Y) {3. Layout + PNG};
+\node[sm, left=5mm of Y] (D) {4. Documentation};
+
+\node[gate, below=14mm of L, yshift=-10mm] (CP) {CP-G7 Draft Checkpoint\\and Summary};
+
+\draw[arr] (I) -- (E);
+\draw[arr] (E) -- (V);
+\draw[arr] (V) -- node[right, xshift=1pt, font=\sffamily\tiny] {\texttt{view\_plan\_schema}} (A);
+\draw[arr] (A) -- node[right, xshift=1pt, font=\sffamily\tiny] {approve} (L);
+\draw[darr] (A.east) -- node[above, yshift=1.5pt, font=\sffamily\tiny] {abort} (X.west);
+\draw[darr] (A.west) -- ++(-4.5mm,0) |- node[pos=0.25, left, xshift=-1pt, font=\sffamily\tiny] {revise} (V.west);
+
+\draw[arr] (L.south) -- ++(0,-2.0mm) -| (T.north);
+\draw[arr] (T.east) -- (Q.west);
+\draw[arr] (Q.south) -- (Y.north);
+\draw[arr] (Y.west) -- (D.east);
+\draw[arr] (D.south) -- ++(0,-2.0mm) -| (CP.north);
+
+\end{tikzpicture}
+\caption{Governed execution sequence from plain-language intent through the CP-G1 View Plan contract, confirmed layer specialists, sequential close-path stages (1 to 4), and the CP-G7 draft checkpoint.}
+\label{fig:runflow}
+\end{figure}
