@@ -8,6 +8,8 @@ Single-source history for jgs-archi-skills. Tags are three-component semver
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 - O6 public sites parity: aligned Bridge `v1.1.0` (`74` tools, `15` resources,
   ArchiMate `3.2` metamodel oracle, `validate-model`, `dryRun`), `14`-skill
   inventory, `25` viewpoints, bidirectional cross-repo and GitHub Pages links,

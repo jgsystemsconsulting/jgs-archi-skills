@@ -1,4 +1,4 @@
 Product: jgs-archi-skills
-Version: 1.0.2
+Version: 1.1.0
 Built: 2026-12-11T00:00:00Z
-Tag: v1.0.2
+Tag: v1.1.0
