@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Regression for shared specialist contract (Phase 9 / SPEC-D-*)."""
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ ELICIT = ROOT / "skills" / "archi-elicit" / "SKILL.md"
 VSEL = ROOT / "skills" / "archi-viewpoint-select" / "SKILL.md"
 # Digest over the canonical LF bytes as stored in git; Windows checkouts use
 # CRLF in the working tree, so line endings are normalized before hashing.
-FROZEN = "044acc0ddac358a888d58a57eeb45919675a23cf99ab2ef0bbd8edca00bad516"
+FROZEN = "2a92d272dac2515f32a59ebaff776ddf37b163400771729f22dac27edfc7441f"
 
 MUTATING = [
     "archi-motivation",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Validate structured view rationale markdown sections. Stdlib only.
 
 OBJ-6 depth: required sections present, non-empty bodies, multi-view bundles.

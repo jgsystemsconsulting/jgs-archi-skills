@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Structural checks for the upstream feedback loop. No live GitHub."""
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Rank ArchiMate viewpoint *keys* from intent axes. Stdlib only.
 
 Candidates are fixture keys + axis tags only. Full viewpoint definitions stay on

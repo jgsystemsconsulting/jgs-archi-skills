@@ -1,6 +1,6 @@
 <!--
 Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-SPDX-License-Identifier: MIT
+SPDX-License-Identifier: MPL-2.0
 -->
 
 # Distribution ledger · jgs-archi-skills
@@ -22,7 +22,7 @@ Last reviewed: 1.0.2 / 2026-09-24
 |---|---|---|---|---|
 | Claude Code: `/plugin marketplace add jgsystemsconsulting/jgs-archi-skills` | `.claude-plugin/` | works at repo level | Manifest shipped; installable from the repo today. | 2026-09-24 |
 | Claude Code: anthropics/claude-plugins-official directory | `.claude-plugin/` | planned | Curated directory, human web form. Submit after maintainer review of the listing copy. | 2026-09-24 |
-| Cursor: cursor.com/marketplace/publish | `.cursor-plugin/` | planned | MIT licence qualifies. Manually reviewed form; maintainer action. | 2026-09-24 |
+| Cursor: cursor.com/marketplace/publish | `.cursor-plugin/` | planned | MPL-2.0 licence qualifies. Manually reviewed form; maintainer action. | 2026-09-24 |
 | OpenAI Codex CLI: Plugin Directory | `.agents/plugins/` | planned | Maintainer action. | 2026-09-24 |
 | Gemini CLI: geminicli.com/extensions gallery | `gemini-extension.json` | planned | Auto-indexed crawler needs the `gemini-cli-extension` topic, the root manifest, and a tag. Manifest and tags are present; the topic set currently carries `gemini-cli` but not `gemini-cli-extension`. Add the topic to trigger the daily crawl. | 2026-09-24 |
 
@@ -32,7 +32,7 @@ Last reviewed: 1.0.2 / 2026-09-24
 |---|---|---|---|---|
 | GitHub About + topics + Release | `scripts/configure_repo.sh` | in progress | Applied at publish (RR-B-21): description, homepage, 13 topics including one per host. Topic set re-checked while writing this ledger. | 2026-09-24 |
 | Org catalogue (labs.jgsystemsconsulting.com) | site entry | planned | RR-B-19 product entry; links install + licensing. Maintainer adds at next site update. | 2026-09-24 |
-| Community lists: awesome-archimate, awesome-claude-skills, awesome-claude-code | PR entry | deferred | MIT qualifies, but all three lists are discretionary and manually reviewed. Revisit after first external usage signal rather than at first release. | 2026-09-24 |
+| Community lists: awesome-archimate, awesome-claude-skills, awesome-claude-code | PR entry | deferred | MPL-2.0 qualifies, but all three lists are discretionary and manually reviewed. Revisit after first external usage signal rather than at first release. | 2026-09-24 |
 
 ## Feedback-loop notes
 

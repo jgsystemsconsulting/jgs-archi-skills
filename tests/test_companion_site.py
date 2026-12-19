@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Structural checks for the public companion pages."""
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ ENABLEMENT_NAMES = (
     "Named review",
 )
 NOT_SOLD = (
-    "A paid licence of the MIT zip.",
+    "A paid licence of the MPL-2.0 zip.",
     "Hosted Archi or a model that leaves their machine.",
     "Whole-estate partnership with no viewpoint list.",
     "Plugin patches or pull requests against jgs-archi-mcp",
@@ -99,7 +99,7 @@ LAYER_SPECIALISTS = {
     "layer-migration": "archi-implementation-migration",
 }
 META_DESCRIPTION = (
-    "JG Systems Consulting Ltd work around the MIT pack: stand up, "
+    "JG Systems Consulting Ltd work around the MPL-2.0 pack: stand up, "
     "named viewpoints in Archi, or train the people who run the orchestrator."
 )
 BANNED_VISIBLE = ("\u2014", "£", "$", "GBP", "price", "day rate")
@@ -242,7 +242,7 @@ class CompanionSiteTests(unittest.TestCase):
             text,
         )
         self.assertNotIn("application/ld+json", text)
-        self.assertIn("MIT", text)
+        self.assertIn("MPL-2.0", text)
         self.assertIn("JG Systems Consulting Ltd", text)
         visible = _strip_comments(text)
         for token in BANNED_VISIBLE:

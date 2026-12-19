@@ -1,9 +1,9 @@
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE. -->
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 
 # Contributing
 
-This pack is MIT-licensed. Fork it, change skills for your own viewpoints,
+This pack is MPL-2.0-licensed. See [LICENSE](LICENSE) for license terms and [TRADEMARKS.md](TRADEMARKS.md) for brand guidelines. Fork it, change skills for your own viewpoints,
 and send a pull request if the change belongs upstream.
 
 ## Local setup
@@ -57,5 +57,7 @@ Skill pull requests still need a clone of this repo and one concern per PR.
 
 ## Licence on contributions
 
-By opening a pull request you license your contribution under the MIT
-License in LICENSE, and you confirm you have the right to do so.
+Under MPL-2.0, distributed modifications to existing files must remain under
+MPL-2.0. By opening a pull request you license your contribution under MPL-2.0
+in LICENSE, confirm you have the right to do so, and include a `Signed-off-by:`
+line on commits (Developer Certificate of Origin).

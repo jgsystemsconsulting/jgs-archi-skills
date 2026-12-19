@@ -19,7 +19,7 @@ One concern. Link the issue if there is one.
 - [ ] `skills/archi-viewpoint-select/SKILL.md` unchanged, or `FROZEN` in `tests/test_specialist_contract.py` updated.
 - [ ] No new prompt card, or the card has the headings `helpers/prompt_card_schema.py` requires.
 - [ ] This PR contains no model content, tokens, keys, or credentials.
-- [ ] I have the right to license this contribution under the MIT License in LICENSE.
+- [ ] I have the right to license this contribution under the repo licence (MPL-2.0, see LICENSE) and commits include `Signed-off-by:` (DCO).
 
 ## Tests run
 

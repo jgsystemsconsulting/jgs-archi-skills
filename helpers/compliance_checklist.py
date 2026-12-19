@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Offline compliance checklist asserts for ArchiMate skill paths. Stdlib only.
 
 Thin boolean gate (COMP-01/02 era). For OBJ-5 depth over model-slice snapshots

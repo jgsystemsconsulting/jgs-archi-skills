@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Offline compliance validation over model-slice snapshots. Stdlib only.
 
 OBJ-5 depth beyond the thin boolean checklist. Does not call MCP. Does not

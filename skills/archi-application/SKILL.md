@@ -3,7 +3,7 @@ name: archi-application
 description: "Application layer specialist; orchestrator-dispatched modelling via Archi MCP after View Plan confirmation."
 ---
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE. -->
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 
 # archi-application
 

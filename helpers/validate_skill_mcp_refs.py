@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Scan skills for MCP tool/resource refs; fail on names absent from inventory.
 
 Stdlib only. Offline. Exit 0 if clean or no skills; exit 1 on unknown refs.

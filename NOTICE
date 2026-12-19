@@ -6,7 +6,11 @@ Companion site: https://jgsystemsconsulting.github.io/jgs-archi-skills/
 Contact: support@jgsystemsconsulting.com, or GitHub Discussions at the
 canonical source above. Licence questions:
 https://labs.jgsystemsconsulting.com/licensing.html
-Licence: MIT. See LICENSE.
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+If a copy of the MPL was not distributed with this file, you can obtain one at
+https://mozilla.org/MPL/2.0/. See LICENSE for the full license text.
+
+Brand names, logos, and trademarks are not licensed under MPL-2.0. See TRADEMARKS.md.
 
 This product depends on the following third-party components, each under its
 own license:

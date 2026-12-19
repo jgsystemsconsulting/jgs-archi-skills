@@ -1,10 +1,10 @@
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE. -->
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 
 # jgs-archi-skills
 
 <p align="center">
-  <img src="https://img.shields.io/badge/licence-MIT-green" alt="Licence: MIT">
+  <img src="https://img.shields.io/badge/licence-MPL--2.0-blue" alt="Licence: MPL-2.0">
   <img src="https://img.shields.io/badge/version-1.0.2-green" alt="Version 1.0.2">
   <img src="https://img.shields.io/badge/skills-14-blueviolet" alt="14 skills">
   <img src="https://img.shields.io/badge/tested%20with-ZCode-8A2BE2" alt="Tested with ZCode">
@@ -103,7 +103,7 @@ B. Skills
     python install.py --agent claude   # Claude Code → ~/.claude/skills/jgs/<skill>/
   Use --agent all only if the user wants every supported host. Wrappers: install.sh, install.ps1.
 - Confirm 14 skills landed (count matches SKILLS.md). Flag any step you cannot perform.
-- Note the MIT licence in LICENSE.
+- Note the MPL-2.0 licence in LICENSE and brand policy in TRADEMARKS.md.
 
 C. Tell the user when you finish
 - Restart Archi if the plugin was just installed.
@@ -174,7 +174,7 @@ Skill index: [SKILLS.md](SKILLS.md).
 
 ## Licence
 
-MIT. Copyright (c) 2026 JG Systems Consulting Ltd. See [LICENSE](LICENSE).
+MPL-2.0. Copyright (c) 2026 JG Systems Consulting Ltd. See [LICENSE](LICENSE) and [TRADEMARKS.md](TRADEMARKS.md).
 Fork, customise skills, and redistribute under the same terms. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 

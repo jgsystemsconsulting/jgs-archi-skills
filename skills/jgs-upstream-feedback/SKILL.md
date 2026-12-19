@@ -4,7 +4,7 @@ description: "File an agnostic pack or MCP-contract issue on GitHub after one us
 argument-hint: "[optional gap note]"
 ---
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE. -->
-<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 
 # jgs-upstream-feedback
 

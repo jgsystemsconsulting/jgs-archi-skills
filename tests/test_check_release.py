@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Unit checks for scripts/check_release.py against synthetic temp trees.
 
 Leak samples are built by concatenation so this tracked test file never
@@ -118,7 +118,7 @@ class LeakRegexTest(CheckReleaseBase):
 class HeadersTest(CheckReleaseBase):
     HEADER = (
         "# Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.\n"
-        "# SPDX-License-Identifier: MIT\n"
+        "# SPDX-License-Identifier: MPL-2.0\n"
     )
 
     def test_missing_header_flagged(self) -> None:

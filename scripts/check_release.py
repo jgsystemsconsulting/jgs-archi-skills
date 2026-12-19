@@ -1,5 +1,5 @@
 # Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-archi-skills. See LICENSE.
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MPL-2.0
 """Release gate (RR-B-15). Run locally: python scripts/check_release.py
 
 Local coverage: required files, forbidden tracked paths, forbidden-content
@@ -29,6 +29,7 @@ REQUIRED = [
     "LICENSE",
     "COPYRIGHT",
     "NOTICE",
+    "TRADEMARKS.md",
     "README.md",
     "CHANGELOG.md",
     "RELEASE-INFO.txt",
@@ -72,6 +73,7 @@ FORBIDDEN_CONTENT = [
 ]
 
 HEADER_SENTINEL = "Copyright (c) 2026 JG Systems Consulting Ltd"
+SPDX_SENTINEL = "SPDX-License-Identifier: MPL-2.0"
 
 
 def tracked_files(cwd: pathlib.Path | None = None) -> list[str]:
@@ -140,7 +142,7 @@ def check_headers(root: pathlib.Path, tracked: list[str]) -> list[str]:
         head = (root / f).read_text(encoding="utf-8", errors="ignore")[:600]
         if HEADER_SENTINEL not in head:
             fails.append(f"header missing: {f}")
-        if "SPDX-License-Identifier" not in head:
+        if SPDX_SENTINEL not in head:
             fails.append(f"SPDX missing: {f}")
     return fails
 
