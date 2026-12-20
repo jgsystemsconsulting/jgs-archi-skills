@@ -5,9 +5,10 @@
 @font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/inter-400.woff2') format('woff2');}
 @font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url('fonts/inter-600.woff2') format('woff2');}
 :root{
+  color-scheme:dark;
   --ink:#0a0a0b; --ink-2:#111113; --ink-3:#16171a; --ink-4:#1e2024;
   --line:#2a2d33; --line-2:#3a3e46;
-  --mute:#6b7078; --mute-2:#8b9099;
+  --mute:#7d828a; --mute-2:#8b9099;
   --text:#c7ccd3; --text-hi:#e8ebf0;
   --paper:#f4f2ec; --paper-ink:#0a0a0b;
   --accent:#22d3ee; --accent-dim:#0e7490;
@@ -17,7 +18,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 html{background:var(--ink);}
-body{background:var(--ink);color:var(--text);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;}
+body{background:var(--ink);color:var(--text);font:400 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;}
 main{flex:1;min-width:0;width:100%;}
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--pad-x);min-width:0;}
 .page-section{padding-top:var(--pad-section);padding-bottom:var(--pad-section);border-bottom:1px solid var(--line);}
@@ -42,7 +43,7 @@ a:hover{border-bottom-color:var(--accent);}
 h1,h2,h3{color:var(--text-hi);font-family:var(--mono);font-weight:700;letter-spacing:-0.02em;}
 .masthead{border-bottom:1px solid var(--line);background:var(--ink);}
 .masthead .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;padding-top:10px;padding-bottom:10px;}
-.masthead span{font:700 .625rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);}
+.masthead span{font:700 .75rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-hi);}
 .masthead b{color:var(--text);font-weight:700;}
 header.site-header{border-bottom:1px solid var(--line);background:var(--ink);position:sticky;top:0;z-index:50;}
 .site-nav{display:flex;align-items:center;justify-content:space-between;height:56px;gap:24px;}
